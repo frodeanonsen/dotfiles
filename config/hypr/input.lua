@@ -61,9 +61,13 @@
 -- both-Shifts-toggle-Caps-Lock part is repeated here to keep it. If a compose
 -- key is missed, add compose:ralt to this list.
 -- Natural (inverse) scrolling for both mouse and touchpad.
+-- Numlock stays off: hid_apple emulates a numpad on Apple wireless keyboards
+-- while it is on, turning jkl/uio/789/m into digits, and those keyboards have
+-- no numlock key to switch it back off.
 hl.config({
   input = {
     kb_options = "caps:escape,shift:both_capslock_cancel",
+    numlock_by_default = false,
     natural_scroll = true,
     touchpad = {
       natural_scroll = true,
