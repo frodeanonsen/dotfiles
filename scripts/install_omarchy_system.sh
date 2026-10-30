@@ -34,7 +34,7 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
 	echo "Limine drop-in rebuilds the boot image (takes effect after a reboot); a"
 	echo "changed t2fand.conf restarts t2fanrd; a changed keyd config enables keyd"
 	echo "and reloads it; a changed systemd unit reloads systemd; a changed journald"
-	echo "drop-in restarts journald."
+	echo "drop-in restarts journald; a changed logind drop-in reloads logind."
 	exit 0
 fi
 
@@ -112,6 +112,7 @@ reload_keyd=false
 reload_units=false
 restart_journald=false
 trigger_hidraw=false
+reload_logind=false
 for rel in $changed; do
 	src="${src_of[$rel]}"
 	mode=$(stat -c '%a' "$src")
@@ -124,6 +125,7 @@ for rel in $changed; do
 	/etc/systemd/system/*) reload_units=true ;;
 	/etc/systemd/journald.conf.d/*) restart_journald=true ;;
 	/etc/udev/rules.d/*) trigger_hidraw=true ;;
+	/etc/systemd/logind.conf.d/*) reload_logind=true ;;
 	esac
 done
 script="$script; udevadm control --reload; udevadm trigger --subsystem-match=power_supply --action=change"
@@ -137,6 +139,8 @@ script="$script; udevadm control --reload; udevadm trigger --subsystem-match=pow
 # sleep.conf.d drop-ins need no reload: systemd-sleep reads them on each suspend.
 [ "$reload_units" = true ] && script="$script; systemctl daemon-reload"
 [ "$restart_journald" = true ] && script="$script; systemctl restart systemd-journald"
+# logind re-reads its config on reload; sessions stay up, unlike a restart.
+[ "$reload_logind" = true ] && script="$script; systemctl reload systemd-logind"
 as_root sh -c "$script"
 
 echo

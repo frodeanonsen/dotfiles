@@ -63,7 +63,8 @@ zellij:zellij
 # omarchy/XCompose is the compose table; it pulls in keyd's unicode sequences,
 # which the per-host keyd config (Alt+a = å) needs to produce a character.
 # omarchy/plugins holds user plugins for the omarchy shell, linked one dir per
-# plugin. frode.battery-suspend suspends after 15 minutes of idle on battery;
+# plugin. frode.battery-suspend suspends after 15 minutes of idle on battery,
+# except on bodbook, which has to stay reachable;
 # frode.display-off turns the displays off after 15 minutes of idle in place of
 # the screensaver. Each is switched on by its entry in shell.json's plugins list.
 # frode.workspaces is a clone of the bar's omarchy.workspaces widget that

@@ -127,7 +127,8 @@ the stock file on a fresh install still takes `--force`), and
 `omarchy update`. The result is an uncommitted diff in the repo.
 `omarchy/plugins/` holds user plugins for the omarchy shell, each dir linked
 into `~/.config/omarchy/plugins/`. `frode.battery-suspend` suspends after 15
-minutes of idle, but only on battery; omarchy itself never suspends on idle.
+minutes of idle, but only on battery and never on bodbook, which has to stay
+reachable; omarchy itself never suspends on idle.
 `frode.display-off` turns the displays off after 15 minutes of idle in place of
 omarchy's screensaver, which runs a terminal animation on every monitor and
 spins up the fans; the bootstrap script switches that screensaver off. Each
@@ -189,10 +190,11 @@ gets the shared setup and keeps omarchy's stock `monitors.lua`. Set
 
 `homebook` has the bulk of it: its monitor layout, `bt-autoreconnect`, and a
 `system/` tree of T2 and Radeon fixes (listed under
-[Omarchy machines](#omarchy-machines)). `bodbook` only has its `monitors.lua`,
-omarchy's stock catch-all rule at scale 1.25 for the Dell on HDMI. None of
-homebook's system files apply to it: it
-has no T2 chip, no dGPU and Thunderbolt 2. `zygbook` only has its
+[Omarchy machines](#omarchy-machines)). `bodbook` has its `monitors.lua`,
+omarchy's stock catch-all rule at scale 1.25 for the Dell on HDMI, and a
+one-file `system/` tree that stops logind suspending for its closed lid. None
+of homebook's system files apply to it: it has no T2 chip, no dGPU and
+Thunderbolt 2. `zygbook` only has its
 `monitors.lua`: the panel at omarchy's default scale 2 and the Philips
 ultrawide forced to 5120x1440 at scale 1.25, matched without the serial so the home and work
 screens share the rule. Asahi needs none of the T2 fixes.
@@ -330,7 +332,7 @@ path) to the same paths under `/`. The shared tree holds one file:
   Hyprland and the terminal. The script enables keyd and reloads it when this
   file changes; `keyd check` validates a config before installing it.
 
-Only homebook has host files; today that is:
+homebook has most of the host files; today that is:
 
 - A udev rule and the `dgpu-power` helper it runs: on the 2018 MacBook Pro the
   Radeon drives the panel under Linux and idles at ~13 W in auto, so the rule
@@ -364,6 +366,14 @@ Only homebook has host files; today that is:
 - `systemd/journald.conf.d/homebook-sync.conf`, `SyncIntervalSec=30s` instead
   of the 5 min default, so a hard crash loses at most half a minute of log.
   The script restarts journald when this file changes.
+
+bodbook has one: `systemd/logind.conf.d/bodbook-lid-ignore.conf`, which sets
+the three `HandleLidSwitch*` options to `ignore`. It runs with the lid closed
+and is reached over VNC and ssh, and logind re-checks a closed lid on every
+pass of its event loop, so each time the Dell's HDMI connector briefly read
+anything but connected the box counted as undocked and suspended (fourteen
+times in the last week of Oct 2026, five of them 25 s after a resume). The
+script reloads logind when this file changes.
 
 Two suspend-related files on homebook stay Omarchy's own: `/etc/default/limine`
 must only use `KERNEL_CMDLINE[default]+=` (a plain `=` there silently

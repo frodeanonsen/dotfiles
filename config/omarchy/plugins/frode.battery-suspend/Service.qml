@@ -13,13 +13,24 @@ import Quickshell.Wayland
 // power cord while already idle suspends too. After a resume the monitor stays
 // idle until there is input, so the binding does not flip and there is no
 // suspend loop. omarchy's sleep inhibitor locks the screen before suspend.
+//
+// bodbook never suspends: it runs with the lid closed as an always-on box
+// reached over VNC and ssh, and a sleep on battery would leave it unreachable
+// until someone opens the lid. Its logind drop-in
+// (config/omarchy/hosts/bodbook/system) covers the lid switch; this covers
+// the shell side. shell.json is shared between the hosts, so the exception
+// lives here rather than in the plugins list. The hostname is read from
+// /etc/hostname; until it is loaded the plugin behaves as on any other host.
 Item {
   id: root
 
   // Fixed at load: changing an IdleMonitor's timeout on a running shell left
   // omarchy's own monitor dead until the shell was restarted.
   readonly property int timeoutSeconds: 900
-  readonly property bool shouldSuspend: idleMonitor.isIdle && UPower.onBattery
+  readonly property var alwaysOnHosts: ["bodbook"]
+  property string host: ""
+  readonly property bool alwaysOn: alwaysOnHosts.indexOf(host) >= 0
+  readonly property bool shouldSuspend: idleMonitor.isIdle && UPower.onBattery && !alwaysOn
 
   function log(message) {
     console.log("battery-suspend " + new Date().toISOString() + " " + message)
@@ -30,6 +41,14 @@ Item {
     if (suspendProcess.running) return
     log("idle on battery, suspending")
     suspendProcess.running = true
+  }
+
+  FileView {
+    path: "/etc/hostname"
+    onLoaded: {
+      root.host = text().trim()
+      root.log("host=" + root.host + (root.alwaysOn ? ", never suspends" : ""))
+    }
   }
 
   IdleMonitor {
