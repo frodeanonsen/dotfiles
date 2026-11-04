@@ -28,7 +28,7 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
 	echo
 	echo "Steps: link configs, hook config/bash/omarchy.bash into ~/.bashrc,"
 	echo "install packages, install this host's system files, add the user to"
-	echo "extra groups, enable user units,"
+	echo "extra groups, start the ssh server, enable user units,"
 	echo "switch the screensaver off, make iCloud Mail the mailto handler,"
 	echo "install Brave Origin and make it the default browser, re-render the theme templates."
 	exit 0
@@ -117,6 +117,33 @@ else
 			echo "$group: added $USER, takes effect at next login"
 		fi
 	done
+
+	# Every host is reached over ssh (bodbook has no screen of its own in
+	# daily use), so sshd must come up on boot and ufw must let port 22 in,
+	# rate limited like omarchy-setup-security-sshd does. The authorized keys
+	# are machine-local; a new host adds them with that omarchy command, which
+	# also turns password logins off once a key is in place.
+	step "ssh server"
+	if systemctl is-enabled --quiet sshd && systemctl is-active --quiet sshd; then
+		echo "sshd: ok, enabled and running"
+	elif [ "$dry_run" = true ]; then
+		echo "sshd: would enable and start"
+	else
+		sudo systemctl enable --now sshd
+		echo "sshd: enabled and started"
+	fi
+	if sudo ufw status | grep -Eq '^22/tcp +LIMIT'; then
+		echo "ufw: ok, port 22 open"
+	elif [ "$dry_run" = true ]; then
+		echo "ufw: would limit 22/tcp"
+	else
+		sudo ufw limit 22/tcp comment "omarchy-sshd" >/dev/null
+		sudo ufw reload >/dev/null
+		echo "ufw: port 22 open, rate limited"
+	fi
+	if [ ! -s "$HOME/.ssh/authorized_keys" ]; then
+		echo "no ~/.ssh/authorized_keys yet; authorize a key with: omarchy-setup-security-sshd"
+	fi
 fi
 
 step "user units"
