@@ -132,15 +132,30 @@ else
 		sudo systemctl enable --now sshd
 		echo "sshd: enabled and started"
 	fi
+	# The LAN gets in unlimited: ufw's limit is six new connections per 30 s
+	# per source, and the other machines open ssh sessions in bursts (control
+	# master, editors, bar scripts), after which ufw rejects the next login as
+	# "connection refused". The rule goes first; ufw takes the first match.
+	ufw_changed=false
+	if sudo ufw status | grep -Eq '^22/tcp +ALLOW +192\.168\.0\.0/16'; then
+		echo "ufw: ok, port 22 open for the lan"
+	elif [ "$dry_run" = true ]; then
+		echo "ufw: would allow 22/tcp from 192.168.0.0/16"
+	else
+		sudo ufw insert 1 allow from 192.168.0.0/16 to any port 22 proto tcp comment "ssh-lan" >/dev/null
+		ufw_changed=true
+		echo "ufw: port 22 open for the lan"
+	fi
 	if sudo ufw status | grep -Eq '^22/tcp +LIMIT'; then
-		echo "ufw: ok, port 22 open"
+		echo "ufw: ok, port 22 rate limited for the rest"
 	elif [ "$dry_run" = true ]; then
 		echo "ufw: would limit 22/tcp"
 	else
 		sudo ufw limit 22/tcp comment "omarchy-sshd" >/dev/null
-		sudo ufw reload >/dev/null
-		echo "ufw: port 22 open, rate limited"
+		ufw_changed=true
+		echo "ufw: port 22 rate limited for the rest"
 	fi
+	[ "$ufw_changed" = true ] && sudo ufw reload >/dev/null
 	if [ ! -s "$HOME/.ssh/authorized_keys" ]; then
 		echo "no ~/.ssh/authorized_keys yet; authorize a key with: omarchy-setup-security-sshd"
 	fi
