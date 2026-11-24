@@ -71,6 +71,13 @@ ai.storyteller.wordcraft
 # minutes on homebook until systemd-oomd killed it. The -bin maintainer is a
 # young account, so read the diff yay shows on each update.
 aur/solidcraft-bin
+# MailCraft is a third vendor (UCS-Care-Group), on neither repository. The
+# -bin package only fetches upstream's GitHub release tarball (built by
+# their CI, the same sha256 as their SHA256SUMS.txt); aur/mailcraft builds
+# from source but is x86_64 only, so zygbook needs -bin. The -bin
+# maintainer is a young account, so check the diff only bumps pkgver and
+# the checksums.
+aur/mailcraft-bin
 
 # Key remapping below the compositor: the Mac Option letters (Alt+a = å ...)
 # come from the per-host keyd config in hosts/<hostname>/system/etc/keyd.
