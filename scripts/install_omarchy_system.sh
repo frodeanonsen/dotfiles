@@ -4,8 +4,8 @@
 # (this host) is copied to the same path under /. A path in both comes from
 # the host's tree.
 #
-# The shared tree is what every machine wants (keyd's Mac Option letters); the
-# host trees are fixes for one machine's hardware.
+# The shared tree is what every machine wants (keyd's Mac Option letters, the
+# SpaceMouse udev rule); the host trees are fixes for one machine's hardware.
 # DOTFILES_HOST overrides the hostname, for a dry run of another host.
 #
 # These are root-owned files outside ~/.config, so they cannot be symlinked
@@ -28,7 +28,8 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
 	echo
 	echo "Copies $shared_root/<path> and"
 	echo "$src_root/<path> to /<path> for every file, then reloads udev"
-	echo "rules and re-triggers power_supply events so new rules take effect."
+	echo "rules and re-triggers power_supply events so new rules take effect; a"
+	echo "changed udev rule also re-triggers hidraw devices."
 	echo "A changed NetworkManager drop-in reloads NetworkManager; a changed"
 	echo "Limine drop-in rebuilds the boot image (takes effect after a reboot); a"
 	echo "changed t2fand.conf restarts t2fanrd; a changed keyd config enables keyd"
@@ -110,6 +111,7 @@ restart_fans=false
 reload_keyd=false
 reload_units=false
 restart_journald=false
+trigger_hidraw=false
 for rel in $changed; do
 	src="${src_of[$rel]}"
 	mode=$(stat -c '%a' "$src")
@@ -121,9 +123,11 @@ for rel in $changed; do
 	/etc/keyd/*) reload_keyd=true ;;
 	/etc/systemd/system/*) reload_units=true ;;
 	/etc/systemd/journald.conf.d/*) restart_journald=true ;;
+	/etc/udev/rules.d/*) trigger_hidraw=true ;;
 	esac
 done
 script="$script; udevadm control --reload; udevadm trigger --subsystem-match=power_supply --action=change"
+[ "$trigger_hidraw" = true ] && script="$script; udevadm trigger --subsystem-match=hidraw --action=change"
 [ "$reload_nm" = true ] && script="$script; nmcli general reload"
 [ "$rebuild_boot" = true ] && script="$script; limine-mkinitcpio"
 [ "$restart_fans" = true ] && script="$script; systemctl restart t2fanrd"

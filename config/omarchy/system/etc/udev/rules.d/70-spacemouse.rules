@@ -1,0 +1,8 @@
+# 3Dconnexion SpaceMouse: give the seat user access to its hidraw node, so
+# SolidCraft's direct 3D mouse driver can open it without spacenavd. The hidraw
+# node is root-only 0600 by default; the evdev node already gets uaccess.
+# USB: match the vendor id on the parent usb device.
+KERNEL=="hidraw*", ATTRS{idVendor}=="256f", TAG+="uaccess"
+# Bluetooth has no usb parent with idVendor; the hid device name carries it
+# as <bus>:<VENDOR>:<PRODUCT>.<n>, e.g. 0005:256F:C63A.0007.
+KERNEL=="hidraw*", KERNELS=="*:256F:*", TAG+="uaccess"
