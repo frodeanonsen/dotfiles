@@ -252,4 +252,12 @@
     },
   },
   "tab_bar": { "show": true },
+  "context_servers": {
+    "solidcraft": {
+      "args": [
+        "mcp"
+      ],
+      "command": "/usr/bin/solidcraft-cli"
+    }
+  },
 }
