@@ -3,7 +3,8 @@
 # cloning to ~/.dotfiles, and again after pulling; every step is idempotent.
 #
 # What differs between machines is in config/omarchy/hosts/<hostname>/:
-# home_links (extra links, read by link_config.sh), units (extra user units)
+# home_links (extra links, read by link_config.sh), packages (extra
+# packages, read by install_omarchy_packages.sh), units (extra user units)
 # and system/ (root-owned files, read by install_omarchy_system.sh). A new
 # machine needs no dir there to get the shared setup.
 set -eu

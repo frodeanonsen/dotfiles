@@ -177,12 +177,15 @@ is kept apart in `config/omarchy/hosts/<hostname>/`:
 ```
 home_links        extra links, same format as the table in link_config.sh
 units             extra systemd user units to enable, one per line
+packages          extra packages, same format as config/omarchy/packages,
+                  plus flatpak/<app-id> for Flathub (OrcaSlicer on zygbook)
 hypr/monitors.lua that machine's panel and external outputs
 foot/foot.ini     the terminal font sized for that panel's scale (homebook)
 system/           root-owned files, copied to the same path under /
 ```
 
-All of it is optional. `link_config.sh`, `install_omarchy_system.sh` and
+All of it is optional. `link_config.sh`, `install_omarchy_system.sh`,
+`install_omarchy_packages.sh` and
 `bootstrap_omarchy.sh` look up the dir by `hostname`; a machine without one
 gets the shared setup and keeps omarchy's stock `monitors.lua`. Set
 `DOTFILES_HOST=<name>` to dry-run another machine's setup.

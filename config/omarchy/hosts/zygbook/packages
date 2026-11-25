@@ -1,0 +1,6 @@
+# zygbook-only packages, read by scripts/install_omarchy_packages.sh after
+# config/omarchy/packages. Same format, plus flatpak/<app-id> for Flathub.
+#
+# aarch64 stand-ins for shared entries that are x86_64 only:
+flatpak
+flatpak/com.orcaslicer.OrcaSlicer   # for aur/orca-slicer-bin; orca-slicer on the AUR is x86_64 only too
