@@ -358,10 +358,11 @@ for entry in $host_links; do
 done
 
 # The clean filter .gitattributes names for config/claude/settings.json: git
-# stores it without the "model" key /model writes, so switching models leaves
-# no diff. Filters live in .git/config, which is not versioned, hence here.
-# The smudge side is a no-op, so a checkout keeps whatever model is set.
-filter_clean='jq --indent 2 "del(.model)"'
+# stores it without the "model" key /model writes and the "enabledPlugins"
+# key `claude plugin install` writes, so switching models or installing a
+# plugin leaves no diff. Filters live in .git/config, which is not versioned, hence here.
+# The smudge side is a no-op, so a checkout keeps whatever model and plugins are set.
+filter_clean='jq --indent 2 "del(.model, .enabledPlugins)"'
 if [ "$(git -C "$dotfiles" config --get filter.claude-settings.clean 2>/dev/null)" != "$filter_clean" ]; then
 	if [ "$dry_run" = true ]; then
 		echo "would set the claude-settings git filter in $dotfiles/.git/config"
