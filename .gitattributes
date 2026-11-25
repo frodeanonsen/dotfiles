@@ -1,0 +1,5 @@
+# Claude Code's /model writes the chosen model into settings.json, which is
+# linked from the repo; this filter drops it from what git stores, so the file
+# stays shared and the model stays per machine. The filter itself is defined
+# per clone in .git/config, by scripts/link_config.sh.
+config/claude/settings.json filter=claude-settings
