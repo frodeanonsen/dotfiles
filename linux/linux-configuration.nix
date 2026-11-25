@@ -34,7 +34,6 @@
     vim
     neovim
     tree-sitter
-    clang-tools # clangd, for Claude Code's clangd-lsp plugin
     tmux
     git
     gh
