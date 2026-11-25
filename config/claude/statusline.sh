@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Claude Code status line: model | dir | context usage %
+# Claude Code status line: model | host:dir | context usage %
+# The host is there because sessions run on several machines.
 input=$(cat)
+host=${HOSTNAME%%.*}
 
 model=$(printf '%s' "$input" | jq -r '.model.display_name // .model.id // "?"')
 dir=$(printf '%s' "$input" | jq -r '.workspace.current_dir // .cwd // ""')
@@ -28,4 +30,4 @@ else
   ctx='ctx --'
 fi
 
-printf '%s | %s | %b\n' "$model" "$dir" "$ctx"
+printf '%s | \033[1m%s\033[0m:%s | %b\n' "$model" "$host" "$dir" "$ctx"
