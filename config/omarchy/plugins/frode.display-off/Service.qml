@@ -11,14 +11,21 @@ import Quickshell.Wayland
 // scripts/bootstrap_omarchy.sh) and this blanks the screens at the time it
 // would have started. omarchy's own idle service still locks at idle.lock.
 //
-// External monitors are disabled as outputs rather than blanked with dpms.
-// The Samsung S27A850 on the HP USB-C to DP adapter drops its hotplug line
-// about ten seconds after the link goes to sleep and then comes back, which
-// Hyprland takes as a replug and powers the monitor on again; a disabled
-// output ignores the replug and stays dark. The laptop panel is blanked with
-// dpms as before. On activity the monitor rules are reloaded from the config,
-// which re-enables the externals and moves their workspaces back, and only
-// then is dpms turned on; the reload is skipped when nothing was disabled.
+// The Samsung S27A850 is disabled as an output rather than blanked with dpms.
+// On the HP USB-C to DP adapter it drops its hotplug line about ten seconds
+// after the link goes to sleep and then comes back, which Hyprland takes as
+// a replug and powers the monitor on again; a disabled output ignores the
+// replug and stays dark. Every other display, the laptop panel included, is
+// blanked with dpms. On activity the monitor rules are reloaded from the
+// config, which re-enables the Samsung and moves its workspaces back, and
+// only then is dpms turned on; the reload is skipped when nothing was
+// disabled.
+//
+// Only the Samsung gets this treatment (disablePattern). Disabling the sole
+// output leaves the compositor with none, and the output churn that follows
+// crashes the shell: GTK3, loaded through QT_QPA_PLATFORMTHEME=gtk3, frees a
+// stale monitor in xdg_output_handle_name (three segfaults on 2026-11-12
+// with the Philips 499P9 as the only output).
 //
 // A disabled output is still not enough for the Samsung on its own: with
 // source detection on auto it woke itself every 5 minutes to probe for a
@@ -65,6 +72,10 @@ Item {
   readonly property int timeoutSeconds: 900
   readonly property int retrySeconds: 60
   readonly property int maxInhibitSeconds: 3600
+  // Regex, matched case-insensitively against the monitor description from
+  // `hyprctl monitors -j`. Only matching externals are disabled as outputs;
+  // every other display is blanked with dpms.
+  readonly property string disablePattern: "S27A850"
   property double idleSince: 0
   // Set before each run, since the command binding does not see time pass.
   property bool inhibitorsExpired: false
@@ -141,12 +152,12 @@ Item {
         exit 2
       fi
       state="$XDG_RUNTIME_DIR/display-off-disabled"
-      externals=$(hyprctl monitors -j | jq -r '.[] | select(.disabled | not) | select(.name | test("^(eDP|LVDS|DSI)-") | not) | .name')
+      externals=$(hyprctl monitors -j | jq -r --arg re "$2" '.[] | select(.disabled | not) | select(.name | test("^(eDP|LVDS|DSI)-") | not) | select(.description | test($re; "i")) | .name')
       for m in $externals; do
         hyprctl eval "hl.monitor({ output = \\"$m\\", disabled = true })" >/dev/null && echo "disabled $m" && echo "$m" >>"$state"
       done
       omarchy-brightness-display off
-    `, "display-off", root.inhibitorsExpired ? "expired" : ""]
+    `, "display-off", root.inhibitorsExpired ? "expired" : "", root.disablePattern]
     stdout: SplitParser {
       onRead: function(line) { root.log("off: " + line) }
     }
@@ -175,5 +186,5 @@ Item {
     onExited: function(exitCode) { root.log("on exitCode=" + exitCode) }
   }
 
-  Component.onCompleted: log("ready timeout=" + timeoutSeconds + " externals=disable inhibitors=manual retry=" + retrySeconds + " maxInhibit=" + maxInhibitSeconds)
+  Component.onCompleted: log("ready timeout=" + timeoutSeconds + " disable=" + disablePattern + " inhibitors=manual retry=" + retrySeconds + " maxInhibit=" + maxInhibitSeconds)
 }
