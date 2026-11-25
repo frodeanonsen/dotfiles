@@ -7,8 +7,10 @@ onboarding = false
 name = "terminal"
 
 [theme.custom]
-# The active tab is drawn as panel_bg text on an accent background, so panel_bg
-# has to be dark for it to read - same colors as status-left's "#[fg=black,bg=blue]"
+# Named colors are the terminal palette, so "black" is the theme's color 0 and
+# follows the Omarchy theme (light on light themes) - like tmux's status-left
+# "#[fg=black,bg=blue]". Leave surface_dim at its default: set to "black" it
+# matches the panel on light themes and the sidebar and pane dividers vanish.
 panel_bg = "black"
 
 [terminal]
