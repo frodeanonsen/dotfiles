@@ -23,7 +23,10 @@
 -- Disable a default binding without replacing it.
 -- hl.unbind("SUPER + SHIFT + B")
 
--- Toggle Catppuccin dark (Mocha) / light (Latte)
+-- Toggle Catppuccin dark (Mocha) / light (Latte). The key is omarchy's default
+-- for Activity (btop), which moves to SUPER + ALT + T.
+hl.unbind("SUPER + SHIFT + T")
+o.bind("SUPER + ALT + T", "Activity", { tui = "btop" })
 o.bind("SUPER + SHIFT + T", "Toggle dark/light theme", "~/.local/bin/theme-mode-toggle")
 
 -- Vim-style window navigation. Move the defaults that lived on SUPER + J/K/L.
