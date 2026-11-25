@@ -89,6 +89,7 @@ home_links="
 .config/herdr/config.toml:herdr/config.toml
 .claude/settings.json:claude/settings.json
 .claude/statusline.sh:claude/statusline.sh
+.claude/CLAUDE.md:claude/CLAUDE.md
 .config/omarchy/themed/starship.toml.tpl:omarchy/themed/starship.toml.tpl
 .config/omarchy/shell.json:omarchy/shell.json
 .config/omarchy/hooks/post-update.d/relink-dotfiles:omarchy/hooks/post-update.d/relink-dotfiles

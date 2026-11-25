@@ -292,6 +292,7 @@ in
       run_as_user mkdir -p "$user_home/.claude"
       run_as_user ln -sfn "$dotfiles/claude/settings.json" "$user_home/.claude/settings.json"
       run_as_user ln -sfn "$dotfiles/claude/statusline.sh" "$user_home/.claude/statusline.sh"
+      run_as_user ln -sfn "$dotfiles/claude/CLAUDE.md" "$user_home/.claude/CLAUDE.md"
       run_as_user ${syncAlacrittyTheme}/bin/sync-alacritty-theme
     '';
 

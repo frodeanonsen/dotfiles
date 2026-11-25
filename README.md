@@ -57,8 +57,8 @@ The list of links is the `links` table at the top of the script. Entries are
 `<name in ~/.config>:<dir under config/>`, which is how `nvim` maps to
 `config/lazyvim`. A second `home_links` table holds single files linked
 relative to `$HOME` instead, as `<path under ~>:<path under config/>`; that is
-how `config/claude/` ends up as `~/.claude/settings.json` and
-`~/.claude/statusline.sh` without dragging the rest of `~/.claude` (history,
+how `config/claude/` ends up as `~/.claude/settings.json`,
+`~/.claude/statusline.sh` and `~/.claude/CLAUDE.md` without dragging the rest of `~/.claude` (history,
 sessions, credentials) into the repo.
 
 Both tables are what every omarchy machine gets. What only one machine should
@@ -99,8 +99,8 @@ fish setup: same aliases, atuin, direnv, difftastic and the yazi `y` function,
 each guarded so a missing tool leaves the stock command alone.
 
 **Home-relative files** — single files linked straight into `$HOME` rather than
-a whole `~/.config` dir. `claude/` puts `settings.json` and `statusline.sh` in
-`~/.claude/`; Claude Code writes `settings.json` back when you change a
+a whole `~/.config` dir. `claude/` puts `settings.json`, `statusline.sh` and
+`CLAUDE.md` in `~/.claude/`; Claude Code writes `settings.json` back when you change a
 setting, so the home-manager hosts link these with `mkOutOfStoreSymlink` to the
 checkout instead of a read-only store copy, and zygbook uses `ln -sfn` like its
 other links. `git/gitconfig` and `git/gitignore` become `~/.gitconfig` and

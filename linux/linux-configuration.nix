@@ -26,12 +26,15 @@
       config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/config/claude/settings.json";
     ".claude/statusline.sh".source =
       config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/config/claude/statusline.sh";
+    ".claude/CLAUDE.md".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/config/claude/CLAUDE.md";
   };
 
   home.packages = with pkgs; [
     vim
     neovim
     tree-sitter
+    clang-tools # clangd, for Claude Code's clangd-lsp plugin
     tmux
     git
     gh
