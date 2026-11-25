@@ -1,8 +1,15 @@
 [Unit]
-Description=Set Catppuccin light/dark theme by time of day
+Description=Set Catppuccin light/dark theme by whether the sun is up
 After=graphical-session.target
 PartOf=graphical-session.target
 
 [Service]
 Type=oneshot
 ExecStart=%h/.local/bin/theme-mode-toggle auto
+# Runs every five minutes; keeps the start and finish lines out of the journal.
+LogLevelMax=notice
+# omarchy theme set returns once the screen has changed and leaves the rest
+# (GNOME colour scheme, browser policy, editors) running behind it. Without
+# this, systemd kills that when the script exits, and apps that follow the
+# system colour scheme, such as Brave and MailCraft, stay on the old one.
+KillMode=process

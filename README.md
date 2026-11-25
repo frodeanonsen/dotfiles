@@ -142,8 +142,8 @@ refuses symlinked folders, so run it on the dir in the repo.
 one into `~/.config/hypr/` because omarchy owns that dir and keeps its own
 files and upgrade backups there. The sixth, `monitors.lua`, names a machine's
 panel and outputs, so it is per host. `omarchy/bin/` holds the user scripts those bindings
-call, `theme-mode-toggle` (Catppuccin dark/light switch, `auto` picks by time
-of day) and `clamshell-follow` (keeps the laptop's workspace visible on the
+call, `theme-mode-toggle` (Catppuccin dark/light switch, `auto` picks by
+whether the sun is up) and `clamshell-follow` (keeps the laptop's workspace visible on the
 external monitor when the lid closes), linked into `~/.local/bin/`.
 `bt-autoreconnect` is there too (keeps asking bonded Bluetooth LE keyboards
 and mice to reconnect, because the T2 MacBook's Broadcom controller does not
@@ -152,7 +152,8 @@ it: every connect attempt makes the controller scan, and on this single-radio
 chip that starves A2DP audio, so it stays off until it can run on demand.
 `omarchy/systemd/user/` holds the user units, linked into
 `~/.config/systemd/user/`: the `theme-mode-auto` service and timer that run
-`theme-mode-toggle auto` at 06:00 and 20:00, and the `bt-autoreconnect`
+`theme-mode-toggle auto` every five minutes, which switches at sunrise and
+sunset for the timezone's city, and the `bt-autoreconnect`
 service (linked on homebook, enabled nowhere). `omarchy/units` lists the units
 every machine enables; the bootstrap script does the enabling.
 `omarchy/applications/` holds web app launchers that `omarchy webapp install`

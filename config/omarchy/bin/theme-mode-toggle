@@ -1,25 +1,107 @@
 #!/bin/bash
 # Toggle between the dark and light Catppuccin themes.
-# With "auto", pick by time of day: light 06:00-20:00, dark otherwise.
+#
+# theme-mode-toggle                 toggle now
+# theme-mode-toggle auto            follow the sun: light while it is up
+# theme-mode-toggle phase [epoch]   print day or night, for now or for epoch
+#
+# auto is run every few minutes by theme-mode-auto.timer and only acts when
+# day turns to night or back since the last time it acted, so a manual toggle
+# holds until the next sunrise or sunset, and a change missed while the
+# machine was off or asleep is made at the next tick.
+#
+# The position comes from the system timezone's entry in tzdata's zone.tab
+# (Oslo for Europe/Oslo), so it follows the machine when the timezone changes.
+# To be more exact, put "<latitude> <longitude>" in decimal degrees, north and
+# east positive, in ~/.config/theme-mode/location. With neither, auto falls
+# back to light from 06:00 to 20:00.
 
 DARK="catppuccin"
 LIGHT="catppuccin-latte"
 LIGHT_NAME="Catppuccin Latte"
 
-current="$(omarchy theme current)"
+LOCATION_FILE="$HOME/.config/theme-mode/location"
+STATE_FILE="$HOME/.local/state/theme-mode/phase"
 
-if [[ $1 == "auto" ]]; then
-  hour=$((10#$(date +%H)))
-  if ((hour >= 6 && hour < 20)); then
-    [[ $current == "$LIGHT_NAME" ]] || omarchy theme set "$LIGHT"
-  else
-    [[ $current == "$LIGHT_NAME" ]] && omarchy theme set "$DARK"
-  fi
-  exit 0
-fi
+# Prints "<latitude> <longitude>" in decimal degrees.
+location() {
+	local zone
 
-if [[ $current == "$LIGHT_NAME" ]]; then
-  omarchy theme set "$DARK"
-else
-  omarchy theme set "$LIGHT"
-fi
+	if [[ -r $LOCATION_FILE ]]; then
+		awk 'NF >= 2 && $1 !~ /^#/ { print $1, $2; found = 1; exit } END { exit !found }' "$LOCATION_FILE" && return
+	fi
+
+	zone=$(readlink -f /etc/localtime)
+	zone=${zone#*/zoneinfo/}
+	# zone.tab coordinates are ISO 6709: +DDMM+DDDMM or +DDMMSS+DDDMMSS.
+	awk -F'\t' -v zone="$zone" '
+		function degrees(s, d,    sign, v) {
+			sign = substr(s, 1, 1) == "-" ? -1 : 1
+			v = substr(s, 2, d) + substr(s, 2 + d, 2) / 60
+			if (length(s) > 3 + d) v += substr(s, 4 + d, 2) / 3600
+			return sign * v
+		}
+		$3 == zone {
+			split_at = match(substr($2, 2), /[+-]/) + 1
+			print degrees(substr($2, 1, split_at - 1), 2), degrees(substr($2, split_at), 3)
+			found = 1
+			exit
+		}
+		END { exit !found }
+	' /usr/share/zoneinfo/zone.tab 2>/dev/null
+}
+
+# Prints day or night for the given epoch. The sun counts as up while its
+# centre is above -0.833 degrees, the usual sunrise and sunset altitude
+# (refraction plus the disc's radius). Low-precision solar position, good to a
+# minute or two; where the sun does not rise or set, this stays night or day.
+phase() {
+	local epoch="$1" latitude longitude hour
+
+	if ! read -r latitude longitude < <(location); then
+		hour=$((10#$(date -d "@$epoch" +%H)))
+		if ((hour >= 6 && hour < 20)); then echo day; else echo night; fi
+		return
+	fi
+
+	awk -v epoch="$epoch" -v latitude="$latitude" -v longitude="$longitude" 'BEGIN {
+		rad = atan2(0, -1) / 180
+		days = epoch / 86400 - 10957.5 # since 2000-01-01 12:00 UTC
+		anomaly = (357.5291 + 0.98560028 * days) * rad
+		centre = 1.9148 * sin(anomaly) + 0.0200 * sin(2 * anomaly) + 0.0003 * sin(3 * anomaly)
+		ecliptic = anomaly + (centre + 282.9372) * rad
+		sin_declination = sin(ecliptic) * sin(23.4393 * rad)
+		cos_declination = sqrt(1 - sin_declination ^ 2)
+		right_ascension = atan2(sin(ecliptic) * cos(23.4393 * rad), cos(ecliptic))
+		hour_angle = (280.1470 + 360.9856235 * days + longitude) * rad - right_ascension
+		sin_altitude = sin(latitude * rad) * sin_declination + cos(latitude * rad) * cos_declination * cos(hour_angle)
+		print (sin_altitude > sin(-0.833 * rad)) ? "day" : "night"
+	}'
+}
+
+case "$1" in
+phase)
+	phase "${2:-$(date +%s)}"
+	;;
+auto)
+	now=$(phase "$(date +%s)")
+	[[ $now == "$(cat "$STATE_FILE" 2>/dev/null)" ]] && exit 0
+
+	current="$(omarchy theme current)"
+	if [[ $now == day ]]; then
+		[[ $current == "$LIGHT_NAME" ]] || omarchy theme set "$LIGHT" || exit 1
+	elif [[ $current == "$LIGHT_NAME" ]]; then
+		omarchy theme set "$DARK" || exit 1
+	fi
+
+	mkdir -p "${STATE_FILE%/*}"
+	echo "$now" >"$STATE_FILE"
+	;;
+*)
+	if [[ "$(omarchy theme current)" == "$LIGHT_NAME" ]]; then
+		omarchy theme set "$DARK"
+	else
+		omarchy theme set "$LIGHT"
+	fi
+	;;
+esac

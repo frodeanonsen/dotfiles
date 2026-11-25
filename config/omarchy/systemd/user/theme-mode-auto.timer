@@ -1,10 +1,12 @@
 [Unit]
-Description=Switch Catppuccin light/dark at 06:00 and 20:00
+Description=Switch Catppuccin light/dark at sunrise and sunset
 PartOf=graphical-session.target
 
+# theme-mode-toggle auto works out whether the sun is up and only acts when
+# that changed, so this is just how late after sunrise or sunset the switch
+# may come.
 [Timer]
-OnCalendar=*-*-* 06,20:00:00
-AccuracySec=1s
+OnCalendar=*:0/5
 
 [Install]
 WantedBy=graphical-session.target
