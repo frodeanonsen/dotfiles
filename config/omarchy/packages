@@ -42,7 +42,6 @@ tigervnc        # vncviewer, for the wayvnc unit on bodbook
 clang           # clangd, the C language server Claude Code's clangd-lsp plugin runs
 
 # Desktop apps
-vivaldi         # the default browser, set by scripts/bootstrap_omarchy.sh
 bitwarden
 slack-desktop
 telegram-desktop

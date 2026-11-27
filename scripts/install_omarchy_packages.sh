@@ -12,7 +12,7 @@
 # Names listed as flatpak/<app-id> are installed from Flathub per user
 # (flatpak --user), which needs no root; the flatpak package itself has to be
 # in a list too. They come after the pacman packages so flatpak is there.
-# A name with no build for this machine's architecture (vivaldi and some AUR
+# A name with no build for this machine's architecture (some AUR
 # -bin packages are x86_64 only, which matters on the aarch64 Asahi zygbook)
 # is reported and skipped, so one of them does not fail the whole batch.
 set -eu

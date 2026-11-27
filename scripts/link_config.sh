@@ -75,8 +75,6 @@ zellij:zellij
 # and lc3_swb besides sbc; with sbc only, a headset mic falls back to 8kHz
 # CVSD. ~/.config/wireplumber also holds omarchy's a2dp autoconnect file, so
 # only this one is linked.
-# vivaldi-stable.conf is the flags file Vivaldi's launcher reads;
-# ~/.config/vivaldi itself is the browser profile and stays out of the repo.
 # herdr/config.toml is linked as a single file because ~/.config/herdr also
 # holds the server sockets, logs and session state.
 # git/gitconfig carries the identity, difft as diff.external and an include of
@@ -109,7 +107,6 @@ home_links="
 .local/share/applications/icloud-mail.desktop:omarchy/applications/icloud-mail.desktop
 .local/share/icons/hicolor/256x256/apps/icloud-mail.png:omarchy/icons/icloud-mail.png
 .config/wireplumber/wireplumber.conf.d/51-bluez-codecs.conf:wireplumber/wireplumber.conf.d/51-bluez-codecs.conf
-.config/vivaldi-stable.conf:vivaldi/vivaldi-stable.conf
 .XCompose:omarchy/XCompose
 "
 

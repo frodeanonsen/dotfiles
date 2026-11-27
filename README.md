@@ -161,9 +161,6 @@ would otherwise write into `~/.local/share/applications/`, with their icons in
 `omarchy/icons/` linked into `~/.local/share/icons/hicolor/256x256/apps/`.
 `icloud-mail.desktop` is the mailto handler; the bootstrap script makes it the
 default.
-`vivaldi/vivaldi-stable.conf` is the flags file Vivaldi's launcher reads,
-linked to `~/.config/vivaldi-stable.conf`; it turns on VA-API video decode,
-which Chromium leaves off on Linux.
 `omarchy/XCompose` is linked to `~/.XCompose`; it includes keyd's compose
 table, which turns the Cancel-key sequences keyd emits for Alt+a and friends
 into å, ø and æ. Without it those chords type digits and letters instead.
@@ -290,7 +287,7 @@ runs these steps in order, each of which can also be run alone:
    files.
 5. Enables the user units in `config/omarchy/units` and the host's `units`.
 6. Makes `icloud-mail.desktop` the mailto handler.
-7. Makes Vivaldi the default browser, if it is installed.
+7. Installs Brave Origin (`omarchy-install-browser brave-origin`) if missing and makes it the default browser.
 8. `omarchy theme refresh`, so the themed starship config gets rendered.
 
 `--skip-root` leaves out steps 3 and 4, for running it from somewhere without
@@ -319,7 +316,7 @@ runs the script again from there.
 A listed name with no build for the machine's architecture is reported and
 skipped rather than failing the batch: repo packages pacman cannot find, and
 AUR packages whose `.SRCINFO` lacks the architecture. On the aarch64 zygbook
-that is `vivaldi`, `zennotes-bin` and `orca-slicer-bin`, all x86_64 only.
+that is `zennotes-bin` and `orca-slicer-bin`, both x86_64 only.
 
 `scripts/install_omarchy_system.sh` copies the root-owned files under
 `config/omarchy/system/` (every host) and

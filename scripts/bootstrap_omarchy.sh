@@ -30,7 +30,7 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
 	echo "install packages, install this host's system files, add the user to"
 	echo "extra groups, enable user units,"
 	echo "switch the screensaver off, make iCloud Mail the mailto handler,"
-	echo "make Vivaldi the default browser, re-render the theme templates."
+	echo "install Brave Origin and make it the default browser, re-render the theme templates."
 	exit 0
 fi
 
@@ -156,21 +156,25 @@ else
 	echo "set to icloud-mail.desktop"
 fi
 
-# `omarchy default browser` only knows its own list of browsers, so this makes
-# the call it makes underneath. The desktop-specific hyprland-mimeapps.list
-# keeps routing links through omarchy-browser.desktop; with XDG_CURRENT_DESKTOP
-# and BROWSER out of the way xdg-settings reads and writes mimeapps.list, where
-# omarchy looks the browser itself up.
+# Brave Origin comes from omarchy's own repository (brave-origin-bin, built
+# for x86_64 and aarch64). `omarchy install browser` installs it and also
+# writes the chromium flags, the policy dir and the widevine link, so it is
+# not in config/omarchy/packages. `omarchy default browser` sets it in
+# mimeapps.list; hyprland-mimeapps.list keeps routing links through
+# omarchy-browser.desktop, which launches whatever is set there.
 step "default browser"
-if ! command -v vivaldi-stable >/dev/null 2>&1; then
-	echo "vivaldi is not installed, skipping"
-elif [ "$(env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings get default-web-browser)" = "vivaldi-stable.desktop" ]; then
-	echo "ok, already vivaldi-stable.desktop"
+if [ "$(omarchy-default-browser)" = "brave-origin" ]; then
+	echo "ok, already brave-origin"
 elif [ "$dry_run" = true ]; then
-	echo "would set vivaldi-stable.desktop"
+	command -v brave-origin >/dev/null 2>&1 || echo "would run: omarchy-install-browser brave-origin"
+	echo "would run: omarchy-default-browser brave-origin"
+elif ! command -v brave-origin >/dev/null 2>&1 && [ "$skip_root" = true ]; then
+	echo "brave origin is not installed and --skip-root is set; later run:"
+	echo "  omarchy-install-browser brave-origin && omarchy-default-browser brave-origin"
 else
-	env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser vivaldi-stable.desktop
-	echo "set to vivaldi-stable.desktop"
+	command -v brave-origin >/dev/null 2>&1 || omarchy-install-browser brave-origin
+	omarchy-default-browser brave-origin
+	echo "set to brave-origin"
 fi
 
 # The themed/*.tpl files only turn into real configs when the theme is
