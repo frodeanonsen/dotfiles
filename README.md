@@ -190,7 +190,8 @@ gets the shared setup and keeps omarchy's stock `monitors.lua`. Set
 `homebook` has the bulk of it: its monitor layout, `bt-autoreconnect`, and a
 `system/` tree of T2 and Radeon fixes (listed under
 [Omarchy machines](#omarchy-machines)). `bodbook` only has its `monitors.lua`,
-still omarchy's stock file. None of homebook's system files apply to it: it
+omarchy's stock catch-all rule at scale 1.25 for the Dell on HDMI. None of
+homebook's system files apply to it: it
 has no T2 chip, no dGPU and Thunderbolt 2. `zygbook` only has its
 `monitors.lua`: the panel at omarchy's default scale 2 and the Philips
 ultrawide forced to 5120x1440 at scale 1.25, matched without the serial so the home and work
