@@ -60,6 +60,10 @@ zellij:zellij
 # omarchy/hooks/pre-refresh-pacman.d/artcraft-repo puts the ArtCraft
 # repository back into /etc/pacman.conf when `omarchy refresh pacman` has
 # rewritten it, by running scripts/install_artcraft_repo.sh.
+# omarchy/applications/slack.desktop shadows the packaged launcher to start
+# Slack with --enable-wayland-ime. Electron on Wayland otherwise takes keys
+# without an input method or a compose table, and keyd's Alt+a arrives as
+# "02t" instead of å. Follow the packaged file's other fields when it changes.
 # omarchy/XCompose is the compose table; it pulls in keyd's unicode sequences,
 # which the per-host keyd config (Alt+a = å) needs to produce a character.
 # omarchy/plugins holds user plugins for the omarchy shell, linked one dir per
@@ -106,6 +110,7 @@ home_links="
 .config/systemd/user/theme-mode-auto.service:omarchy/systemd/user/theme-mode-auto.service
 .config/systemd/user/theme-mode-auto.timer:omarchy/systemd/user/theme-mode-auto.timer
 .local/share/applications/icloud-mail.desktop:omarchy/applications/icloud-mail.desktop
+.local/share/applications/slack.desktop:omarchy/applications/slack.desktop
 .local/share/icons/hicolor/256x256/apps/icloud-mail.png:omarchy/icons/icloud-mail.png
 .config/wireplumber/wireplumber.conf.d/51-bluez-codecs.conf:wireplumber/wireplumber.conf.d/51-bluez-codecs.conf
 .XCompose:omarchy/XCompose
@@ -334,6 +339,7 @@ for entry in $links; do
 	link_one "$src_dir/$source_name" "$dst_dir/$name" "$name"
 done
 
+xcompose_before=$(readlink "$HOME/.XCompose" 2>/dev/null || true)
 for entry in $home_links; do
 	name="${entry%%:*}"
 	source_name="${entry##*:}"
@@ -354,6 +360,19 @@ for entry in $host_links; do
 	source_name="${entry##*:}"
 	link_one "$src_dir/$source_name" "$HOME/$name" "~/$name"
 done
+
+# fcitx5 reads the compose table once, at start, so one that was running
+# before ~/.XCompose pointed here keeps composing from the old table and
+# keyd's Alt+a comes out as "02t". Only a changed link is caught; after an
+# edit to the table, run `omarchy restart xcompose` by hand.
+if [ "$(readlink "$HOME/.XCompose" 2>/dev/null || true)" != "$xcompose_before" ] &&
+	command -v omarchy >/dev/null 2>&1 && pgrep -u "$(id -u)" -x fcitx5 >/dev/null 2>&1; then
+	if omarchy restart xcompose >/dev/null 2>&1; then
+		echo "restarted fcitx5 to load the new ~/.XCompose"
+	else
+		echo "could not restart fcitx5; run: omarchy restart xcompose" >&2
+	fi
+fi
 
 # The clean filter .gitattributes names for config/claude/settings.json: git
 # stores it without the "model" key /model writes and the "enabledPlugins"
