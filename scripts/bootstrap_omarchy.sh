@@ -28,7 +28,7 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
 	echo
 	echo "Steps: link configs, hook config/bash/omarchy.bash into ~/.bashrc,"
 	echo "install packages, install this host's system files, add the user to"
-	echo "extra groups, start the ssh server, enable user units,"
+	echo "extra groups, start the ssh server, set up the vnc server, enable user units,"
 	echo "switch the screensaver off, make iCloud Mail the mailto handler,"
 	echo "install Brave Origin and make it the default browser, re-render the theme templates."
 	exit 0
@@ -159,6 +159,49 @@ else
 	if [ ! -s "$HOME/.ssh/authorized_keys" ]; then
 		echo "no ~/.ssh/authorized_keys yet; authorize a key with: omarchy-setup-security-sshd"
 	fi
+
+	# wayvnc.service (in config/omarchy/units) serves the Hyprland session on
+	# 5900; only the LAN gets in.
+	step "vnc firewall"
+	if sudo ufw status | grep -Eq '^5900/tcp +ALLOW +192\.168\.0\.0/16'; then
+		echo "ufw: ok, port 5900 open for the lan"
+	elif [ "$dry_run" = true ]; then
+		echo "ufw: would allow 5900/tcp from 192.168.0.0/16"
+	else
+		sudo ufw allow from 192.168.0.0/16 to any port 5900 proto tcp comment "vnc-lan" >/dev/null
+		sudo ufw reload >/dev/null
+		echo "ufw: port 5900 open for the lan"
+	fi
+fi
+
+# wayvnc's config holds the password, so it is written here rather than linked
+# from the repo, with a random password and a fresh RSA key (the RSA-AES
+# security type, which TigerVNC's viewer speaks, encrypts the session). An
+# existing config is left alone. Before the user units step, so wayvnc starts
+# with it; without one it listens on localhost only.
+step "vnc server config"
+vnc_dir="$HOME/.config/wayvnc"
+if [ -s "$vnc_dir/config" ]; then
+	echo "ok, $vnc_dir/config exists"
+elif [ "$dry_run" = true ]; then
+	echo "would write $vnc_dir/config with a random password and an RSA key"
+else
+	mkdir -p "$vnc_dir"
+	chmod 700 "$vnc_dir"
+	[ -s "$vnc_dir/rsa_key.pem" ] || ssh-keygen -q -m pem -t rsa -N "" -f "$vnc_dir/rsa_key.pem"
+	vnc_password="$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 20 || true)"
+	(
+		umask 077
+		cat >"$vnc_dir/config" <<-EOF
+			use_relative_paths=true
+			address=0.0.0.0
+			enable_auth=true
+			username=$USER
+			password=$vnc_password
+			rsa_private_key_file=rsa_key.pem
+		EOF
+	)
+	echo "wrote $vnc_dir/config; user $USER, the password is in that file"
 fi
 
 step "user units"

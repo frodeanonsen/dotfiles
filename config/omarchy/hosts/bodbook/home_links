@@ -5,7 +5,3 @@
 # Omarchy's stock catch-all rule at scale 1.25 and GDK_SCALE 1, the scaling
 # the shell's monitor widget set for the Dell 2005FPW on HDMI (lid closed).
 .config/hypr/monitors.lua:omarchy/hosts/bodbook/hypr/monitors.lua
-
-# VNC server for remote control from the LAN; config and password in
-# ~/.config/wayvnc, outside the repo.
-.config/systemd/user/wayvnc.service:omarchy/systemd/user/wayvnc.service

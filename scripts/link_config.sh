@@ -46,7 +46,9 @@ zellij:zellij
 # The omarchy/bin scripts are what those hypr bindings call; they go into
 # ~/.local/bin, which omarchy already puts on PATH. The timed theme switch
 # runs from systemd user units; scripts/bootstrap_omarchy.sh enables the ones
-# listed in omarchy/units.
+# listed in omarchy/units. wayvnc.service is the VNC server each host is
+# remote controlled through; its config and password are in ~/.config/wayvnc,
+# outside the repo, written by scripts/bootstrap_omarchy.sh.
 # omarchy/applications holds web app launchers that would otherwise be
 # created by `omarchy webapp install`, with their icons in omarchy/icons.
 # The icloud-mail launcher declares the mailto mime type;
@@ -109,6 +111,7 @@ home_links="
 .local/bin/clamshell-follow:omarchy/bin/clamshell-follow
 .config/systemd/user/theme-mode-auto.service:omarchy/systemd/user/theme-mode-auto.service
 .config/systemd/user/theme-mode-auto.timer:omarchy/systemd/user/theme-mode-auto.timer
+.config/systemd/user/wayvnc.service:omarchy/systemd/user/wayvnc.service
 .local/share/applications/icloud-mail.desktop:omarchy/applications/icloud-mail.desktop
 .local/share/applications/slack.desktop:omarchy/applications/slack.desktop
 .local/share/icons/hicolor/256x256/apps/icloud-mail.png:omarchy/icons/icloud-mail.png

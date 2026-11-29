@@ -1,7 +1,8 @@
-# VNC server for the Hyprland session, so bodbook can be driven from the LAN.
-# Needs `sudo pacman -S wayvnc` and ~/.config/wayvnc/config, which holds the
-# password and the RSA key path and stays out of the repo. ufw on bodbook
-# allows 5900/tcp from 192.168.0.0/16.
+# VNC server for the Hyprland session, so every omarchy host can be driven
+# from the LAN with vncviewer. ~/.config/wayvnc/config holds the password and
+# the RSA key path and stays out of the repo; scripts/bootstrap_omarchy.sh
+# writes one when it is missing and lets 5900/tcp in from 192.168.0.0/16.
+# Without that config wayvnc listens on localhost only, with no password.
 [Unit]
 Description=wayvnc VNC server for the Hyprland session
 PartOf=graphical-session.target
