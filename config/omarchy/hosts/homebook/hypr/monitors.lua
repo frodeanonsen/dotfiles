@@ -55,3 +55,9 @@ hl.config({
     explicit_column_widths = "0.245, 0.333, 0.49, 0.667, 1.0",
   },
 })
+
+-- Windows opening on a workspace of the laptop panel start at 0.9 instead,
+-- which leaves a strip of the neighbouring column in view. The rule is
+-- static: a window moved between screens keeps its width until SUPER + ] or
+-- SUPER + [ steps it.
+hl.window_rule({ name = "panel_column_width", match = { workspace = "m[eDP-1]" }, scrolling_width = 0.9 })
