@@ -1,2 +1,4 @@
 # User units scripts/bootstrap_omarchy.sh enables on bodbook, on top of the
 # shared config/omarchy/units. One per line, # comments.
+# No theme-mode-auto.timer here: bodbook stays on Catppuccin Latte day and
+# night (omarchy theme set catppuccin-latte, once).

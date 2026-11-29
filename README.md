@@ -156,7 +156,9 @@ chip that starves A2DP audio, so it stays off until it can run on demand.
 `theme-mode-toggle auto` every five minutes, which switches at sunrise and
 sunset for the timezone's city, the `wayvnc` service, and the `bt-autoreconnect`
 service (linked on homebook, enabled nowhere). `omarchy/units` lists the units
-every machine enables; the bootstrap script does the enabling.
+every machine enables; the bootstrap script does the enabling. The theme timer
+is in the `units` of homebook and zygbook only: bodbook stays on Catppuccin
+Latte day and night.
 `wayvnc.service` is how the machines are remote controlled: it serves the
 running Hyprland session on port 5900, and `vncviewer <host>` (tigervnc)
 connects from another one. Its config, `~/.config/wayvnc/config`, holds the
