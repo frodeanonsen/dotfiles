@@ -1,0 +1,59 @@
+#!/bin/bash
+# Switch a NetworkManager WireGuard tunnel on or off.
+#
+# vpn-toggle [name]          toggle the tunnel
+# vpn-toggle status [name]   print its state as JSON for the bar
+#
+# Without a name it takes the first WireGuard connection NetworkManager
+# knows. The connection itself is not in the repo, because it holds the
+# private key: import it once with
+#   nmcli connection import type wireguard file <name>.conf
+# On a machine with no such connection, status prints nothing, which hides
+# the bar module, and toggle only says so.
+#
+# The bar module is the "vpn" entry in omarchy/shell.json; it polls status
+# and runs the toggle on click.
+
+if [[ $1 == status ]]; then
+	mode=status
+	shift
+else
+	mode=toggle
+fi
+
+name=${1:-$(nmcli -t -f TYPE,NAME connection show | sed -n 's/^wireguard://p' | head -n1)}
+
+if [[ -z $name ]]; then
+	[[ $mode == toggle ]] && notify-send "VPN" "No WireGuard connection in NetworkManager"
+	exit 0
+fi
+
+is_up() {
+	nmcli -t -f NAME connection show --active | grep -qxF "$name"
+}
+
+if [[ $mode == status ]]; then
+	if is_up; then
+		jq -cn --arg text $'\U000f033e' --arg tooltip "$name: connected" \
+			'{text: $text, tooltip: $tooltip, class: "active"}'
+	else
+		jq -cn --arg text $'\U000f033f' --arg tooltip "$name: off" \
+			'{text: $text, tooltip: $tooltip}'
+	fi
+	exit 0
+fi
+
+if is_up; then
+	action=down
+	done_text="off"
+else
+	action=up
+	done_text="connected"
+fi
+
+if output=$(nmcli connection "$action" "$name" 2>&1); then
+	notify-send "VPN" "$name: $done_text"
+else
+	notify-send -u critical "VPN" "$name: $output"
+	exit 1
+fi

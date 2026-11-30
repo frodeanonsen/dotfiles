@@ -144,8 +144,13 @@ one into `~/.config/hypr/` because omarchy owns that dir and keeps its own
 files and upgrade backups there. The sixth, `monitors.lua`, names a machine's
 panel and outputs, so it is per host. `omarchy/bin/` holds the user scripts those bindings
 call, `theme-mode-toggle` (Catppuccin dark/light switch, `auto` picks by
-whether the sun is up) and `clamshell-follow` (keeps the laptop's workspace visible on the
-external monitor when the lid closes), linked into `~/.local/bin/`.
+whether the sun is up), `clamshell-follow` (keeps the laptop's workspace visible on the
+external monitor when the lid closes) and `vpn-toggle` (switches the first
+NetworkManager WireGuard connection on or off, and feeds the `vpn` command
+module in `shell.json`'s bar layout, which stays hidden on a machine with no
+such connection; the connection holds the private key and is imported by hand
+with `nmcli connection import type wireguard file <name>.conf`), linked into
+`~/.local/bin/`.
 `bt-autoreconnect` is there too (keeps asking bonded Bluetooth LE keyboards
 and mice to reconnect, because the T2 MacBook's Broadcom controller does not
 pick them up on its own), but only homebook links it, and no host enables

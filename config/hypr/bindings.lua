@@ -29,6 +29,10 @@ hl.unbind("SUPER + SHIFT + T")
 o.bind("SUPER + ALT + T", "Activity", { tui = "btop" })
 o.bind("SUPER + SHIFT + T", "Toggle dark/light theme", "~/.local/bin/theme-mode-toggle")
 
+-- WireGuard tunnel to the office on or off. Does nothing but notify on a
+-- machine with no WireGuard connection in NetworkManager.
+o.bind("SUPER + ALT + V", "Toggle VPN", "~/.local/bin/vpn-toggle")
+
 -- Vim-style window navigation. Move the defaults that lived on SUPER + J/K/L.
 hl.unbind("SUPER + J")
 hl.unbind("SUPER + K")

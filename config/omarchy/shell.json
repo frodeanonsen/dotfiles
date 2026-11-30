@@ -75,6 +75,14 @@
           "id": "omarchy.bluetooth"
         },
         {
+          "exec": "~/.local/bin/vpn-toggle status",
+          "id": "vpn",
+          "interval": 3,
+          "onClick": "~/.local/bin/vpn-toggle",
+          "tooltip": "VPN",
+          "type": "command"
+        },
+        {
           "id": "omarchy.network"
         },
         {

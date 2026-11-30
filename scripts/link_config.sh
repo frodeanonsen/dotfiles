@@ -109,6 +109,7 @@ home_links="
 .config/hypr/autostart.lua:hypr/autostart.lua
 .local/bin/theme-mode-toggle:omarchy/bin/theme-mode-toggle
 .local/bin/clamshell-follow:omarchy/bin/clamshell-follow
+.local/bin/vpn-toggle:omarchy/bin/vpn-toggle
 .config/systemd/user/theme-mode-auto.service:omarchy/systemd/user/theme-mode-auto.service
 .config/systemd/user/theme-mode-auto.timer:omarchy/systemd/user/theme-mode-auto.timer
 .config/systemd/user/wayvnc.service:omarchy/systemd/user/wayvnc.service
