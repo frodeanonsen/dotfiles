@@ -51,7 +51,7 @@ import Quickshell.Wayland
 //
 // An inhibitor only holds the displays on for an hour past the idle timeout;
 // after that they are blanked regardless. A Home Assistant dashboard left open
-// in Vivaldi inhibited idle all night (most likely its camera feeds count as
+// in a browser inhibited idle all night (most likely its camera feeds count as
 // video playback). The stay-awake toggle has no such limit. The same
 // inhibitor keeps omarchy's idle service from locking at idle.lock, so a
 // blanking past the limit locks the session too, before the outputs go away.
