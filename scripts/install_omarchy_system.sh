@@ -35,6 +35,8 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
 	echo "changed t2fand.conf restarts t2fanrd; a changed keyd config enables keyd"
 	echo "and reloads it; a changed systemd unit reloads systemd; a changed journald"
 	echo "drop-in restarts journald; a changed logind drop-in reloads logind."
+	echo "An /etc/pacman.d/options-*.conf file gets an Include line in the [options]"
+	echo "section of /etc/pacman.conf when that line is missing."
 	exit 0
 fi
 
@@ -74,12 +76,30 @@ as_root() {
 	fi
 }
 
+# /etc/pacman.d/options-*.conf only counts once /etc/pacman.conf includes it
+# from [options]. Checked on every run, also for an unchanged file, because
+# omarchy-refresh-pacman rewrites pacman.conf and drops the line.
+pacman_include_missing() {
+	case "$1" in
+	/etc/pacman.d/options-*.conf) ! grep -qxF "Include = $1" /etc/pacman.conf 2>/dev/null ;;
+	*) return 1 ;;
+	esac
+}
+
 changed=""
+includes=""
 while IFS= read -r rel; do
 	src="${src_of[$rel]}"
+	if pacman_include_missing "$rel"; then
+		includes="$includes $rel"
+	fi
 	if [ -f "$rel" ] && cmp -s "$src" "$rel"; then
 		echo "$rel"
-		echo "    ok, up to date"
+		if pacman_include_missing "$rel"; then
+			echo "    up to date, but not included from /etc/pacman.conf, will add"
+		else
+			echo "    ok, up to date"
+		fi
 		continue
 	fi
 	echo "$rel"
@@ -91,7 +111,7 @@ while IFS= read -r rel; do
 	changed="$changed $rel"
 done < <(printf '%s\n' "${!src_of[@]}" | sort)
 
-if [ -z "$changed" ]; then
+if [ -z "$changed" ] && [ -z "$includes" ]; then
 	echo
 	echo "nothing to do"
 	exit 0
@@ -128,6 +148,9 @@ for rel in $changed; do
 	/etc/systemd/logind.conf.d/*) reload_logind=true ;;
 	esac
 done
+for rel in $includes; do
+	script="$script; sed -i '/^\\[options\\]/a Include = $rel' /etc/pacman.conf"
+done
 script="$script; udevadm control --reload; udevadm trigger --subsystem-match=power_supply --action=change"
 [ "$trigger_hidraw" = true ] && script="$script; udevadm trigger --subsystem-match=hidraw --action=change"
 [ "$reload_nm" = true ] && script="$script; nmcli general reload"
@@ -145,3 +168,4 @@ as_root sh -c "$script"
 
 echo
 echo "installed:$changed"
+[ -z "$includes" ] || echo "included from /etc/pacman.conf:$includes"

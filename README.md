@@ -376,6 +376,13 @@ homebook has most of the host files; today that is:
 - `systemd/journald.conf.d/homebook-sync.conf`, `SyncIntervalSec=30s` instead
   of the 5 min default, so a hard crash loses at most half a minute of log.
   The script restarts journald when this file changes.
+- `pacman.d/options-homebook-mesa-hold.conf`, an `IgnorePkg` line that holds
+  the seven Mesa packages at 26.2.5. Mesa 26.3.1 hands out AMD format
+  modifiers on the Radeon Pro 560X that crash the GPU process of Brave and
+  Slack, which then render in software; the file's comment has the details
+  and when to drop it. The script adds the `Include` line for it to the
+  `[options]` section of `/etc/pacman.conf` when the line is missing, which is
+  the case again after `omarchy-refresh-pacman` rewrites that file.
 
 bodbook has one: `systemd/logind.conf.d/bodbook-lid-ignore.conf`, which sets
 the three `HandleLidSwitch*` options to `ignore`. It runs with the lid closed
