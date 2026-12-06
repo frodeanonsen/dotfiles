@@ -94,6 +94,9 @@
     },
     "position": "top"
   },
+  "dock": {
+    "visibility": "hidden"
+  },
   "idle": {
     "lock": 1800,
     "screensaver": 300
