@@ -34,7 +34,8 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
 	echo "Limine drop-in rebuilds the boot image (takes effect after a reboot); a"
 	echo "changed t2fand.conf restarts t2fanrd; a changed keyd config enables keyd"
 	echo "and reloads it; a changed systemd unit reloads systemd; a changed journald"
-	echo "drop-in restarts journald; a changed logind drop-in reloads logind."
+	echo "drop-in restarts journald; a changed logind drop-in reloads logind; a"
+	echo "changed UPower drop-in restarts upower."
 	echo "An /etc/pacman.d/options-*.conf file gets an Include line in the [options]"
 	echo "section of /etc/pacman.conf when that line is missing."
 	exit 0
@@ -133,6 +134,7 @@ reload_units=false
 restart_journald=false
 trigger_hidraw=false
 reload_logind=false
+restart_upower=false
 for rel in $changed; do
 	src="${src_of[$rel]}"
 	mode=$(stat -c '%a' "$src")
@@ -146,6 +148,7 @@ for rel in $changed; do
 	/etc/systemd/journald.conf.d/*) restart_journald=true ;;
 	/etc/udev/rules.d/*) trigger_hidraw=true ;;
 	/etc/systemd/logind.conf.d/*) reload_logind=true ;;
+	/etc/UPower/*) restart_upower=true ;;
 	esac
 done
 for rel in $includes; do
@@ -164,6 +167,8 @@ script="$script; udevadm control --reload; udevadm trigger --subsystem-match=pow
 [ "$restart_journald" = true ] && script="$script; systemctl restart systemd-journald"
 # logind re-reads its config on reload; sessions stay up, unlike a restart.
 [ "$reload_logind" = true ] && script="$script; systemctl reload systemd-logind"
+# upower reads its config only at startup.
+[ "$restart_upower" = true ] && script="$script; systemctl restart upower"
 as_root sh -c "$script"
 
 echo
