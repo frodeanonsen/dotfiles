@@ -31,7 +31,8 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
 	echo "extra groups, start the ssh server, set up the vnc server, enable user units,"
 	echo "switch the screensaver off, make iCloud Mail the mailto handler,"
 	echo "install Brave Origin and make it the default browser, hook omazed into"
-	echo "the theme and font switches, re-render the theme templates."
+	echo "the theme and font switches, install the OmaControl shell plugin,"
+	echo "re-render the theme templates."
 	exit 0
 fi
 
@@ -279,6 +280,22 @@ elif [ "$dry_run" = true ]; then
 else
 	omazed setup
 	echo "set up"
+fi
+
+# OmaControl (settings window, tray gear) is a git shell plugin, cloned into
+# ~/.config/omarchy/plugins by `omarchy plugin add`; `omarchy plugin update`
+# keeps it current. shell.json already has it in the tray, so no --enable,
+# which would rewrite the linked shell.json. It writes hypr/omacontrol.lua
+# on first change; hyprland.lua loads that only when it exists.
+step "omacontrol"
+omacontrol_url="https://github.com/twiking/omacontrol.git"
+if [ -d "$HOME/.config/omarchy/plugins/io.github.twiking.omacontrol" ]; then
+	echo "ok, already installed"
+elif [ "$dry_run" = true ]; then
+	echo "would run: omarchy plugin add $omacontrol_url --yes"
+else
+	omarchy plugin add "$omacontrol_url" --yes
+	echo "installed; restart the shell to load it: omarchy restart shell"
 fi
 
 # The themed/*.tpl files only turn into real configs when the theme is

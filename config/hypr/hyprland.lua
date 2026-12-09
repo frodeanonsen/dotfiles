@@ -26,7 +26,10 @@ require("hypr.autostart")
 -- It belongs above the toggles below: those turn the laptop
 -- display off with a monitor rule, and a rule of ours read
 -- afterwards would replace it and put the display back on.
-require("hypr.omacontrol")
+-- Optional: hosts without OmaControl have no hypr/omacontrol.lua.
+if package.searchpath("hypr.omacontrol", package.path) then
+  require("hypr.omacontrol")
+end
 
 -- Toggle config flags dynamically.
 require("default.hypr.toggles")
