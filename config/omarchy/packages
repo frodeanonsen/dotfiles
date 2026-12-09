@@ -48,6 +48,7 @@ slack-desktop
 telegram-desktop
 nextcloud-client
 zed
+aur/omazed             # keeps zed's theme in step with omarchy's; the bootstrap runs `omazed setup`
 pdfarranger
 kicad
 aur/zennotes-bin

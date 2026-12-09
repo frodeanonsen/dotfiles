@@ -30,7 +30,8 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
 	echo "install packages, install this host's system files, add the user to"
 	echo "extra groups, start the ssh server, set up the vnc server, enable user units,"
 	echo "switch the screensaver off, make iCloud Mail the mailto handler,"
-	echo "install Brave Origin and make it the default browser, re-render the theme templates."
+	echo "install Brave Origin and make it the default browser, hook omazed into"
+	echo "the theme and font switches, re-render the theme templates."
 	exit 0
 fi
 
@@ -260,6 +261,24 @@ else
 	command -v brave-origin >/dev/null 2>&1 || omarchy-install-browser brave-origin
 	omarchy-default-browser brave-origin
 	echo "set to brave-origin"
+fi
+
+# omazed (aur/omazed in config/omarchy/packages) generates a Zed theme from
+# the current omarchy theme. `omazed setup` drops its hooks into
+# ~/.config/omarchy/hooks/theme-set.d and font-set.d and syncs once. The
+# generated themes/omazed.json lands in config/zed (linked whole) and is
+# gitignored; settings.json keeps "theme": "Omazed". The font hook rewrites
+# settings.json through jq, which strips its comments.
+step "zed theme sync"
+if [ -x "$HOME/.config/omarchy/hooks/theme-set.d/omazed" ]; then
+	echo "ok, omazed hook in place"
+elif ! command -v omazed >/dev/null 2>&1; then
+	echo "omazed not installed; after scripts/install_omarchy_packages.sh run: omazed setup"
+elif [ "$dry_run" = true ]; then
+	echo "would run: omazed setup"
+else
+	omazed setup
+	echo "set up"
 fi
 
 # The themed/*.tpl files only turn into real configs when the theme is

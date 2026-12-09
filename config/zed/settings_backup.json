@@ -7,33 +7,47 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "cli_default_open_behavior": "existing_window",
+  "buffer_font_weight": 300.0,
+  "outline_panel": {
+    "dock": "right",
+  },
+  "collaboration_panel": {
+    "dock": "right",
+  },
+  "edit_predictions": {
+    "provider": "zed",
+  },
   "git_panel": {
-    "tree_view": true
+    "dock": "left",
+    "tree_view": true,
   },
   "agent_servers": {
-    "github-copilot-cli": {
+    "claude-acp": {
+      "default_config_options": {
+        "effort": "medium",
+        "model": "opus[1m]",
+        "mode": "acceptEdits"
+      },
       "type": "registry"
     },
-    "codex": {
-      "default_config_options": {
-        "model": "gpt-5.4",
-        "mode": "full-access"
-      }
-    }
   },
   "which_key": {
     "enabled": true,
     "delay_ms": 100,
   },
   "colorize_brackets": true,
-  "base_keymap": "VSCode",
+  "base_keymap": "Zed",
   "git": {
     "inline_blame": {
       "enabled": false,
     },
+    "worktree_directory": "worktrees",
   },
   "project_panel": {
-    "hide_gitignore": true
+    "dock": "left",
+    "hide_hidden": false,
+    "hide_gitignore": false,
   },
   "load_direnv": "direct",
   "ssh_connections": [
@@ -48,7 +62,22 @@
         },
         {
           "paths": [
+            "/home/frode"
+          ]
+        },
+        {
+          "paths": [
+            "/home/frode/backup"
+          ]
+        },
+        {
+          "paths": [
             "/home/frode/git"
+          ]
+        },
+        {
+          "paths": [
+            "/home/frode/git/radar-sensor-firmware/wt/radar-sensor-firmware-instrumentation/./"
           ]
         },
         {
@@ -64,6 +93,11 @@
         {
           "paths": [
             "/home/frode/git/zygizo/code/radar-sensor-firmware/radar-sensor-firmware-ota"
+          ]
+        },
+        {
+          "paths": [
+            "/home/frode/git/zygizo/code/snowflow/./"
           ]
         }
       ]
@@ -107,6 +141,11 @@
       "projects": [
         {
           "paths": [
+            "/home/frode/docker/firefly/./"
+          ]
+        },
+        {
+          "paths": [
             "/home/frode/zygizo"
           ]
         }
@@ -114,22 +153,29 @@
     }
   ],
   "agent": {
+    "limit_content_width": false,
+    "sidebar_side": "right",
+    "dock": "right",
+    "tool_permissions": {
+      "default": "allow",
+    },
     "favorite_models": [
       {
         "provider": "copilot_chat",
         "model": "claude-sonnet-4.6",
-        "enable_thinking": false
+        "enable_thinking": false,
       },
       {
         "provider": "copilot_chat",
         "model": "claude-opus-4.6",
-        "enable_thinking": false
-      }
+        "enable_thinking": false,
+      },
     ],
-    "always_allow_tool_actions": true,
     "default_model": {
+      "effort": "high",
+      "enable_thinking": true,
       "provider": "copilot_chat",
-      "model": "claude-opus-4.6",
+      "model": "gpt-5.5",
     },
     "default_profile": "write",
     "model_parameters": [],
@@ -158,8 +204,8 @@
   },
   "relative_line_numbers": "enabled",
   "cursor_blink": false,
-  "ui_font_size": 16,
-  "buffer_font_size": 15,
+  "ui_font_size": 15.0,
+  "buffer_font_size": 14.0,
   "scrollbar": {
     "show": "never",
   },
@@ -169,11 +215,7 @@
   },
   "wrap_guides": [80, 120],
   "show_wrap_guides": true,
-  "theme": {
-    "mode": "system",
-    "light": "Tokyo Night Light",
-    "dark": "Catppuccin Mocha",
-  },
+  "theme": "One Dark",
   "languages": {
     "Rust": {
       "preferred_line_length": 100,
@@ -210,8 +252,13 @@
       },
     },
   },
-  "features": {
-    "edit_prediction_provider": "copilot"
-  },
   "tab_bar": { "show": true },
+  "context_servers": {
+    "solidcraft": {
+      "args": [
+        "mcp"
+      ],
+      "command": "/usr/bin/solidcraft-cli"
+    }
+  },
 }
