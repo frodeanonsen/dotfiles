@@ -7,6 +7,7 @@
 format = """
 [░▒▓]({{ mix background accent 60% }})\
 [  ](bg:{{ mix background accent 60% }} fg:{{ background }})\
+$hostname\
 [](bg:{{ accent }} fg:{{ mix background accent 60% }})\
 $directory\
 [](fg:{{ accent }} bg:{{ selection }})\
@@ -21,6 +22,13 @@ $cmake\
 $time\
 [ ](fg:{{ darker_background }})\
 \n$character"""
+
+# Over ssh only: the machine name sits in the first segment, after the logo.
+[hostname]
+ssh_only = true
+ssh_symbol = ""
+style = "fg:{{ background }} bg:{{ mix background accent 60% }}"
+format = "[$hostname ]($style)"
 
 [directory]
 style = "fg:{{ background }} bg:{{ accent }}"
