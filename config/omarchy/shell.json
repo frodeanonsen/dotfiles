@@ -98,7 +98,11 @@
           "id": "omarchy.power"
         }
       ],
-      "tray": []
+      "tray": [
+        {
+          "id": "io.github.twiking.omacontrol"
+        }
+      ]
     },
     "position": "top"
   },
