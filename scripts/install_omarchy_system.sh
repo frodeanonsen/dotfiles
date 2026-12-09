@@ -32,8 +32,10 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
 	echo "changed udev rule also re-triggers hidraw devices."
 	echo "A changed NetworkManager drop-in reloads NetworkManager; a changed"
 	echo "Limine drop-in rebuilds the boot image (takes effect after a reboot); a"
-	echo "changed t2fand.conf restarts t2fanrd; a changed keyd config enables keyd"
-	echo "and reloads it; a changed systemd unit reloads systemd; a changed journald"
+	echo "changed modprobe.d file rebuilds the boot image too, and its hid_apple"
+	echo "options are also written to the live module parameters; a changed"
+	echo "t2fand.conf restarts t2fanrd; a changed keyd config enables keyd and"
+	echo "reloads it; a changed systemd unit reloads systemd; a changed journald"
 	echo "drop-in restarts journald; a changed logind drop-in reloads logind; a"
 	echo "changed UPower drop-in restarts upower."
 	echo "An /etc/pacman.d/options-*.conf file gets an Include line in the [options]"
@@ -135,6 +137,7 @@ restart_journald=false
 trigger_hidraw=false
 reload_logind=false
 restart_upower=false
+apply_hid_apple=""
 for rel in $changed; do
 	src="${src_of[$rel]}"
 	mode=$(stat -c '%a' "$src")
@@ -142,6 +145,10 @@ for rel in $changed; do
 	case "$rel" in
 	/etc/NetworkManager/*) reload_nm=true ;;
 	/etc/limine-entry-tool.d/*) rebuild_boot=true ;;
+	/etc/modprobe.d/*)
+		rebuild_boot=true
+		grep -q '^options hid_apple ' "$src" && apply_hid_apple="$src"
+		;;
 	/etc/t2fand.conf) restart_fans=true ;;
 	/etc/keyd/*) reload_keyd=true ;;
 	/etc/systemd/system/*) reload_units=true ;;
@@ -158,6 +165,12 @@ script="$script; udevadm control --reload; udevadm trigger --subsystem-match=pow
 [ "$trigger_hidraw" = true ] && script="$script; udevadm trigger --subsystem-match=hidraw --action=change"
 [ "$reload_nm" = true ] && script="$script; nmcli general reload"
 [ "$rebuild_boot" = true ] && script="$script; limine-mkinitcpio"
+# hid_apple parameters are writable at runtime, so no reboot needed for them.
+if [ -n "$apply_hid_apple" ]; then
+	for opt in $(sed -n 's/^options hid_apple //p' "$apply_hid_apple"); do
+		script="$script; echo '${opt#*=}' > /sys/module/hid_apple/parameters/${opt%%=*}"
+	done
+fi
 [ "$restart_fans" = true ] && script="$script; systemctl restart t2fanrd"
 # A running keyd is told to reload; a stopped one reads the new file on start.
 # `keyd reload` right after `enable --now` races the socket, hence the order.
