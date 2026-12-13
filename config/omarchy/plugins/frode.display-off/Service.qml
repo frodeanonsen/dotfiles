@@ -9,7 +9,13 @@ import Quickshell.Wayland
 // monitor, which keeps the CPU and GPU busy enough to spin up the fans, so
 // the screensaver is switched off (`omarchy toggle screensaver`, done by
 // scripts/bootstrap_omarchy.sh) and this blanks the screens at the time it
-// would have started. omarchy's own idle service still locks at idle.lock.
+// would have started.
+//
+// The session is locked just before the blanking. Taking the session lock
+// lights a blanked panel, so when omarchy's idle service locked at idle.lock
+// (30 minutes) the screen came on for the five seconds the lock screen waits
+// before blanking itself. Locked here, that later lock is a no-op; it still
+// applies when the stay-awake toggle keeps the displays on.
 //
 // The Samsung S27A850 is disabled as an output rather than blanked with dpms.
 // On the HP USB-C to DP adapter it drops its hotplug line about ten seconds
@@ -52,9 +58,7 @@ import Quickshell.Wayland
 // An inhibitor only holds the displays on for an hour past the idle timeout;
 // after that they are blanked regardless. A Home Assistant dashboard left open
 // in a browser inhibited idle all night (most likely its camera feeds count as
-// video playback). The stay-awake toggle has no such limit. The same
-// inhibitor keeps omarchy's idle service from locking at idle.lock, so a
-// blanking past the limit locks the session too, before the outputs go away.
+// video playback). The stay-awake toggle has no such limit.
 //
 // A config reload re-applies the monitor rules and so re-enables a disabled
 // external; theme-mode-auto's evening theme switch lit the monitor that way
@@ -143,13 +147,13 @@ Item {
       fi
       if [[ $1 == expired ]]; then
         echo "inhibitors ignored after ${root.maxInhibitSeconds} s idle"
-        if [[ $(omarchy-shell lock isLocked 2>/dev/null) != true ]]; then
-          omarchy-system-lock && echo locked
-          sleep 1
-        fi
       elif hyprctl clients -j | jq -e 'any(.[]; .inhibitingIdle)' >/dev/null; then
         echo "inhibited by $(hyprctl clients -j | jq -r '[.[] | select(.inhibitingIdle) | .class] | unique | join(" ")')"
         exit 2
+      fi
+      if [[ $(omarchy-shell lock isLocked 2>/dev/null) != true ]]; then
+        omarchy-system-lock && echo locked
+        sleep 1
       fi
       state="$XDG_RUNTIME_DIR/display-off-disabled"
       externals=$(hyprctl monitors -j | jq -r --arg re "$2" '.[] | select(.disabled | not) | select(.name | test("^(eDP|LVDS|DSI)-") | not) | select(.description | test($re; "i")) | .name')
