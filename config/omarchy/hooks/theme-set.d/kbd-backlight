@@ -1,0 +1,36 @@
+#!/bin/bash
+# Sets the keyboard backlight from the theme's mode: 80% on a light theme, 20%
+# on a dark one. Run by `omarchy theme set` as a theme-set hook, and by the
+# frode.kbd-backlight shell plugin when the shell starts.
+#
+# While the backlight is blanked (idle or the lock screen), the level goes into
+# the file omarchy-brightness-keyboard keeps for its restore instead, so the
+# next key press brings back the new level. Same file and lock as that script.
+set -u
+
+LIGHT=80
+DARK=20
+
+device=""
+for candidate in /sys/class/leds/*kbd_backlight*; do
+	[[ -e $candidate ]] && device="$(basename "$candidate")" && break
+done
+[[ -n $device ]] || exit 0
+
+if [[ $(omarchy-theme-color mode 2>/dev/null) == light ]]; then
+	percent=$LIGHT
+else
+	percent=$DARK
+fi
+max="$(brightnessctl -d "$device" max)"
+level=$((max * percent / 100))
+
+saved="${XDG_RUNTIME_DIR:-/tmp}/omarchy-brightness-keyboard-$device"
+exec {lock_fd}>"$saved.lock" || exit 1
+flock "$lock_fd" || exit 1
+
+if [[ -s $saved ]]; then
+	echo "$level" >"$saved"
+else
+	brightnessctl -d "$device" set "$level" >/dev/null
+fi

@@ -121,6 +121,9 @@
       "id": "frode.display-off"
     },
     {
+      "id": "frode.kbd-backlight"
+    },
+    {
       "id": "io.voxtype.settings"
     }
   ],

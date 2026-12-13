@@ -72,7 +72,10 @@ zellij:zellij
 # plugin. frode.battery-suspend suspends after 15 minutes of idle on battery,
 # except on bodbook, which has to stay reachable;
 # frode.display-off turns the displays off after 15 minutes of idle in place of
-# the screensaver. Each is switched on by its entry in shell.json's plugins list.
+# the screensaver; frode.kbd-backlight turns the keyboard backlight off after
+# 30 seconds of idle. Each is switched on by its entry in shell.json's plugins list.
+# omarchy/hooks/theme-set.d/kbd-backlight sets the keyboard backlight to 80% on
+# a light theme and 20% on a dark one; a no-op without a backlight.
 # frode.workspaces is a clone of the bar's omarchy.workspaces widget that
 # always shows all ten workspaces; the stock one shows 1-5 and adds 6-10 only
 # while they hold a window. It is switched on by replacing omarchy.workspaces
@@ -99,8 +102,10 @@ home_links="
 .config/omarchy/shell.json:omarchy/shell.json
 .config/omarchy/hooks/post-update.d/relink-dotfiles:omarchy/hooks/post-update.d/relink-dotfiles
 .config/omarchy/hooks/pre-refresh-pacman.d/artcraft-repo:omarchy/hooks/pre-refresh-pacman.d/artcraft-repo
+.config/omarchy/hooks/theme-set.d/kbd-backlight:omarchy/hooks/theme-set.d/kbd-backlight
 .config/omarchy/plugins/frode.battery-suspend:omarchy/plugins/frode.battery-suspend
 .config/omarchy/plugins/frode.display-off:omarchy/plugins/frode.display-off
+.config/omarchy/plugins/frode.kbd-backlight:omarchy/plugins/frode.kbd-backlight
 .config/omarchy/plugins/frode.workspaces:omarchy/plugins/frode.workspaces
 .config/hypr/hyprland.lua:hypr/hyprland.lua
 .config/hypr/input.lua:hypr/input.lua

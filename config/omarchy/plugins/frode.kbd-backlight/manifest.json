@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "frode.kbd-backlight",
+  "name": "Keyboard Backlight",
+  "version": "1.0.0",
+  "author": "Frode Anonsen",
+  "description": "Turns the keyboard backlight off after 30 seconds of idle and back on at the next input; sets the theme's level when the shell starts.",
+  "kinds": [
+    "service"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml"
+  }
+}
