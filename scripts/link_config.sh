@@ -49,6 +49,8 @@ zellij:zellij
 # listed in omarchy/units. wayvnc.service is the VNC server each host is
 # remote controlled through; its config and password are in ~/.config/wayvnc,
 # outside the repo, written by scripts/bootstrap_omarchy.sh.
+# bt-agent.service.d makes omarchy's pairing agent wait for bluetoothd at
+# login instead of skipping itself for good when it starts first.
 # omarchy/applications holds web app launchers that would otherwise be
 # created by `omarchy webapp install`, with their icons in omarchy/icons.
 # The icloud-mail launcher declares the mailto mime type;
@@ -118,6 +120,7 @@ home_links="
 .config/systemd/user/theme-mode-auto.service:omarchy/systemd/user/theme-mode-auto.service
 .config/systemd/user/theme-mode-auto.timer:omarchy/systemd/user/theme-mode-auto.timer
 .config/systemd/user/wayvnc.service:omarchy/systemd/user/wayvnc.service
+.config/systemd/user/bt-agent.service.d/wait-for-bluetoothd.conf:omarchy/systemd/user/bt-agent.service.d/wait-for-bluetoothd.conf
 .local/share/applications/icloud-mail.desktop:omarchy/applications/icloud-mail.desktop
 .local/share/applications/slack.desktop:omarchy/applications/slack.desktop
 .local/share/icons/hicolor/256x256/apps/icloud-mail.png:omarchy/icons/icloud-mail.png
