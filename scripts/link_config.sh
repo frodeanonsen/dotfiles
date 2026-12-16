@@ -82,6 +82,9 @@ zellij:zellij
 # always shows all ten workspaces; the stock one shows 1-5 and adds 6-10 only
 # while they hold a window. It is switched on by replacing omarchy.workspaces
 # in shell.json's bar layout (`omarchy plugin clone` did that).
+# frode.airplay is a bar widget that mirrors the screen to an AirPlay receiver
+# with doubletake (AUR); it hides itself where doubletake is not installed.
+# omarchy/extensions/omarchy-menu.jsonc adds it to omarchy's Share menu.
 # 51-bluez-codecs.conf is the bluetooth codec list for wireplumber. In
 # PipeWire 1.6 the headset (HFP) codecs are in it too, so it names cvsd, msbc
 # and lc3_swb besides sbc; with sbc only, a headset mic falls back to 8kHz
@@ -105,6 +108,8 @@ home_links="
 .config/omarchy/hooks/post-update.d/relink-dotfiles:omarchy/hooks/post-update.d/relink-dotfiles
 .config/omarchy/hooks/pre-refresh-pacman.d/artcraft-repo:omarchy/hooks/pre-refresh-pacman.d/artcraft-repo
 .config/omarchy/hooks/theme-set.d/kbd-backlight:omarchy/hooks/theme-set.d/kbd-backlight
+.config/omarchy/extensions/omarchy-menu.jsonc:omarchy/extensions/omarchy-menu.jsonc
+.config/omarchy/plugins/frode.airplay:omarchy/plugins/frode.airplay
 .config/omarchy/plugins/frode.battery-suspend:omarchy/plugins/frode.battery-suspend
 .config/omarchy/plugins/frode.display-off:omarchy/plugins/frode.display-off
 .config/omarchy/plugins/frode.kbd-backlight:omarchy/plugins/frode.kbd-backlight

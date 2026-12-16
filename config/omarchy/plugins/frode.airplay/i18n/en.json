@@ -1,0 +1,19 @@
+{
+  "title": "AirPlay",
+  "idle": "Not mirroring",
+  "mirroringTo": "Mirroring to %1",
+  "connectingTo": "Connecting to %1…",
+  "codeNeeded": "%1 needs a code",
+  "stopHint": "Right-click to stop",
+  "stopAll": "Stop mirroring",
+  "receivers": "Receivers",
+  "searching": "Searching the network…",
+  "connecting": "Connecting…",
+  "streaming": "Mirroring",
+  "waiting": "Waiting for the code",
+  "mute": "Mute on the receiver",
+  "unmute": "Unmute on the receiver",
+  "pinPlaceholder": "Code shown on the receiver",
+  "passwordPlaceholder": "Receiver password",
+  "notResponding": "doubletake is not responding. See: journalctl --user -u doubletake"
+}

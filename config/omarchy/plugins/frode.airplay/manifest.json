@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "frode.airplay",
+  "name": "AirPlay",
+  "version": "1.0.0",
+  "author": "Frode Anonsen",
+  "description": "Mirrors the screen to an Apple TV or other AirPlay receiver with doubletake",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "AirPlay",
+    "description": "Mirrors the screen to an AirPlay receiver",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

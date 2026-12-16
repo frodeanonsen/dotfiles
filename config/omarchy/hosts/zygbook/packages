@@ -4,3 +4,7 @@
 # aarch64 stand-ins for shared entries that are x86_64 only:
 flatpak
 flatpak/com.orcaslicer.OrcaSlicer   # for aur/orca-slicer-bin; orca-slicer on the AUR is x86_64 only too
+#
+# aur/doubletake (AirPlay mirroring, for the frode.airplay bar plugin) is not
+# listed because its PKGBUILD names x86_64 only and the script would skip it.
+# It builds fine here: yay -S doubletake --mflags --ignorearch

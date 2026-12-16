@@ -136,7 +136,13 @@ plugin is switched on by its entry in `shell.json`'s `plugins` list.
 `frode.workspaces` is a clone of the bar's `omarchy.workspaces` widget that
 always shows all ten workspaces, where the stock one shows 1-5 and adds 6-10
 only while they hold a window; it is switched on by its id standing in for
-`omarchy.workspaces` in `shell.json`'s bar layout. `omarchy plugin validate`
+`omarchy.workspaces` in `shell.json`'s bar layout.
+`frode.airplay` is a bar widget that lists AirPlay receivers and mirrors the
+screen to one with `doubletake` (AUR), also reachable from the Share menu
+through `omarchy/extensions/omarchy-menu.jsonc`. It starts
+`doubletake.service` when its panel opens and stops it when idle, so do not
+enable that unit; without doubletake installed it stays hidden. Encoder flags
+are per host, in a drop-in such as zygbook's. `omarchy plugin validate`
 refuses symlinked folders, so run it on the dir in the repo.
 `hypr/` holds five of the six Hyprland override files (`hyprland.lua`,
 `input.lua`, `bindings.lua`, `looknfeel.lua`, `autostart.lua`), linked one by

@@ -4,3 +4,6 @@
 
 # Built-in panel on the left, the Philips ultrawide to the right.
 .config/hypr/monitors.lua:omarchy/hosts/zygbook/hypr/monitors.lua
+
+# Encoder settings for doubletake, the AirPlay sender behind frode.airplay.
+.config/systemd/user/doubletake.service.d/zygbook.conf:omarchy/hosts/zygbook/systemd/user/doubletake.service.d/zygbook.conf
