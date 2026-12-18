@@ -24,6 +24,8 @@ After modifying configurations, run `nix flake check` and the relevant `nix buil
 
 Commit messages in this repository are short, present-tense summaries (for example, `adds app audacity`). Group related configuration tweaks into a single commit so reviewers can reason about activation effects. Pull requests should describe the impacted hosts, list commands executed (`nix flake check`, rebuilds), and mention any follow-up manual steps or required secrets. Include screenshots only when UI-facing tweaks (e.g., SketchyBar, Aerospace) are changed.
 
+Once a change is done and the user has accepted it, commit it right away, then `git pull --rebase origin main` and push to both remotes: `git push origin main` (Codeberg) and `git push github main`. Do not leave accepted work uncommitted or unpushed. If the rebase conflicts or a push is rejected, stop and report it instead of forcing.
+
 ## Security & Secrets
 
 Never commit raw credentials; keep sensitive material in `secret.yaml` or host-level keychains managed outside the repo. When adding new secrets, document the retrieval path in private notes and gate usage with conditional logic so other hosts continue to evaluate cleanly.
