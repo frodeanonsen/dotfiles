@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.Pipewire
 
 // The state of the doubletake daemon, shared by the widget on every monitor.
 //
@@ -66,7 +67,26 @@ Singleton {
     openPanels = Math.max(0, openPanels - 1)
   }
 
-  function connectTo(ip) { send(["connect", ip]) }
+  // With "-audio-source output" the daemon adds an output of its own while it
+  // streams. Making that the default moves the sound to the receiver, so it is
+  // not also heard here, out of step. WirePlumber goes back to the previous
+  // output by itself when this one disappears.
+  readonly property var airplaySink: Pipewire.nodes.values.find(n => n.isSink && !n.isStream && n.name === "doubletake") || null
+  onAirplaySinkChanged: if (airplaySink) Pipewire.preferredDefaultAudioSink = airplaySink
+
+  // doubletake saves a portal token per receiver that repeats the last choice
+  // of screen or window without asking, and has no option to turn that off.
+  // Dropping the tokens from the portal's store brings the picker back.
+  readonly property var forgetScreenChoice: ["sh", "-c",
+    "jq -r '.[].restore_token // empty' \"${XDG_CONFIG_HOME:-$HOME/.config}/doubletake/credentials.json\" 2>/dev/null"
+    + " | while read -r token; do busctl --user call org.freedesktop.impl.portal.PermissionStore"
+    + " /org/freedesktop/impl/portal/PermissionStore org.freedesktop.impl.portal.PermissionStore"
+    + " Delete ss screencast \"$token\" >/dev/null 2>&1; done; exit 0"]
+
+  function connectTo(ip) {
+    queue = queue.concat([forgetScreenChoice])
+    send(["connect", ip])
+  }
   function submitCode(ip, code) { send(["connect", ip, code]) }
   function disconnectFrom(ip) { send(["disconnect", ip]) }
   function stopAll() { send(["disconnect"]) }
@@ -75,13 +95,13 @@ Singleton {
   // Arguments go to doubletake as they are, without a shell in between.
   function send(args) {
     commandError = ""
-    queue = queue.concat([args])
+    queue = queue.concat([["doubletake", "ctl"].concat(args)])
     runNext()
   }
 
   function runNext() {
     if (command.running || queue.length === 0) return
-    command.command = ["doubletake", "ctl"].concat(queue[0])
+    command.command = queue[0]
     queue = queue.slice(1)
     command.running = true
   }
