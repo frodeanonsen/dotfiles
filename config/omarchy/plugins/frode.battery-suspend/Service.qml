@@ -7,7 +7,8 @@ import Quickshell.Wayland
 // Suspends the machine after 15 minutes of idle, but only while on battery.
 // omarchy's own idle service only starts the screensaver and locks; nothing
 // suspends on idle, so on battery the laptop otherwise stays up until the lid
-// is closed.
+// is closed. Below 10% charge the wait is 3 minutes instead, since a nearly
+// empty battery can run out before the 15 are up.
 //
 // The condition is a binding rather than a one-shot timeout, so pulling the
 // power cord while already idle suspends too. After a resume the monitor stays
@@ -27,10 +28,15 @@ Item {
   // Fixed at load: changing an IdleMonitor's timeout on a running shell left
   // omarchy's own monitor dead until the shell was restarted.
   readonly property int timeoutSeconds: 900
+  readonly property int lowTimeoutSeconds: 180
+  // UPower.displayDevice.percentage is a fraction, 0 to 1.
+  readonly property real lowBatteryLevel: 0.10
   readonly property var alwaysOnHosts: ["bodbook"]
   property string host: ""
   readonly property bool alwaysOn: alwaysOnHosts.indexOf(host) >= 0
-  readonly property bool shouldSuspend: idleMonitor.isIdle && UPower.onBattery && !alwaysOn
+  readonly property bool lowBattery: UPower.displayDevice.ready && UPower.displayDevice.percentage < lowBatteryLevel
+  readonly property bool idleLongEnough: idleMonitor.isIdle || (lowIdleMonitor.isIdle && lowBattery)
+  readonly property bool shouldSuspend: idleLongEnough && UPower.onBattery && !alwaysOn
 
   function log(message) {
     console.log("battery-suspend " + new Date().toISOString() + " " + message)
@@ -39,7 +45,7 @@ Item {
   onShouldSuspendChanged: {
     if (!shouldSuspend) return
     if (suspendProcess.running) return
-    log("idle on battery, suspending")
+    log("idle on battery, suspending" + (lowBattery ? " (low battery)" : ""))
     suspendProcess.running = true
   }
 
@@ -58,6 +64,13 @@ Item {
     onIsIdleChanged: root.log(isIdle ? "idle" : "active")
   }
 
+  // A second monitor, because the timeout of a running one cannot be changed.
+  IdleMonitor {
+    id: lowIdleMonitor
+    timeout: root.lowTimeoutSeconds
+    respectInhibitors: true
+  }
+
   // The stay-awake file is omarchy's "Stay awake" toggle; it turns off the
   // screensaver and lock, so it should hold off suspend as well.
   Process {
@@ -69,5 +82,5 @@ Item {
     onExited: function(exitCode) { root.log("suspend exitCode=" + exitCode) }
   }
 
-  Component.onCompleted: log("ready timeout=" + timeoutSeconds + " onBattery=" + UPower.onBattery)
+  Component.onCompleted: log("ready timeout=" + timeoutSeconds + " lowTimeout=" + lowTimeoutSeconds + " onBattery=" + UPower.onBattery)
 }

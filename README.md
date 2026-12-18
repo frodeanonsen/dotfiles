@@ -127,7 +127,7 @@ the stock file on a fresh install still takes `--force`), and
 `omarchy update`. The result is an uncommitted diff in the repo.
 `omarchy/plugins/` holds user plugins for the omarchy shell, each dir linked
 into `~/.config/omarchy/plugins/`. `frode.battery-suspend` suspends after 15
-minutes of idle, but only on battery and never on bodbook, which has to stay
+minutes of idle, or 3 below 10% charge, but only on battery and never on bodbook, which has to stay
 reachable; omarchy itself never suspends on idle.
 `frode.display-off` turns the displays off after 15 minutes of idle in place of
 omarchy's screensaver, which runs a terminal animation on every monitor and

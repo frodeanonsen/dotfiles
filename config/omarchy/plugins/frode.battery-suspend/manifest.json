@@ -4,7 +4,7 @@
   "name": "Battery Suspend",
   "version": "1.0.0",
   "author": "Frode Anonsen",
-  "description": "Suspends after 15 minutes of idle, but only while on battery.",
+  "description": "Suspends after 15 minutes of idle, or 3 below 10% charge, but only while on battery.",
   "kinds": [
     "service"
   ],
