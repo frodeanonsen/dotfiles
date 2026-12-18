@@ -21,6 +21,11 @@
   "theme": "auto",
   "agentPushNotifEnabled": true,
   "autoMode": {
+    "soft_deny": [
+      "$defaults",
+      "Bash(ssh frode@192.168.1.24:*agent_groups -r*) in hyper repo — Wazuh agent-group removal is audit-tampering per the skill doc, only on explicit user request",
+      "Bash(ssh frode@192.168.1.24:*manage_agents -r*) in hyper repo — Wazuh agent removal only on explicit user request"
+    ],
     "environment": [
       "### Org-wide",
       "**Organization**: None configured",
@@ -47,11 +52,6 @@
       "**Trusted repo**: /home/frode/git/frode/hyper and its remote ssh://codeberg.org/frodeanonsen/hyper.git",
       "**Org-specific CLIs**: mise (task runner: plan/deploy/check/serve/build/snapshot/vault-edit/install-skills), ansible-playbook, ha.py (Home Assistant skill script), wz.py (Wazuh skill script)",
       "routine under /home/frode/git/frode/hyper/ prefix: ansible, mise, docs_gen, and skill scripts (ha.py, wz.py) are expected routine tooling"
-    ],
-    "soft_deny": [
-      "$defaults",
-      "Bash(ssh frode@192.168.1.24:*agent_groups -r*) in hyper repo — Wazuh agent-group removal is audit-tampering per the skill doc, only on explicit user request",
-      "Bash(ssh frode@192.168.1.24:*manage_agents -r*) in hyper repo — Wazuh agent removal only on explicit user request"
     ]
   }
 }
