@@ -85,6 +85,9 @@ zellij:zellij
 # frode.airplay is a bar widget that mirrors the screen to an AirPlay receiver
 # with doubletake (AUR); it hides itself where doubletake is not installed.
 # omarchy/extensions/omarchy-menu.jsonc adds it to omarchy's Share menu.
+# frode.remote is a bar widget that opens another machine's screen with gliff;
+# the machines are the "hosts" of its entry in shell.json. The same menu file
+# adds it to omarchy's Trigger menu.
 # 51-bluez-codecs.conf is the bluetooth codec list for wireplumber. In
 # PipeWire 1.6 the headset (HFP) codecs are in it too, so it names cvsd, msbc
 # and lc3_swb besides sbc; with sbc only, a headset mic falls back to 8kHz
@@ -113,6 +116,7 @@ home_links="
 .config/omarchy/plugins/frode.battery-suspend:omarchy/plugins/frode.battery-suspend
 .config/omarchy/plugins/frode.display-off:omarchy/plugins/frode.display-off
 .config/omarchy/plugins/frode.kbd-backlight:omarchy/plugins/frode.kbd-backlight
+.config/omarchy/plugins/frode.remote:omarchy/plugins/frode.remote
 .config/omarchy/plugins/frode.workspaces:omarchy/plugins/frode.workspaces
 .config/hypr/hyprland.lua:hypr/hyprland.lua
 .config/hypr/input.lua:hypr/input.lua

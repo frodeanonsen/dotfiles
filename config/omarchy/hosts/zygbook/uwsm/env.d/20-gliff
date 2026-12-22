@@ -1,0 +1,3 @@
+# gliff's hardware decoding stops after the first frame on Apple Silicon.
+# Remove once https://github.com/omacom/gliff/issues/156 is fixed.
+export GLIFF_VIDEO=cpu

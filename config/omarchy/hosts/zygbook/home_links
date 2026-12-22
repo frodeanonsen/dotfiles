@@ -7,3 +7,6 @@
 
 # Encoder settings for doubletake, the AirPlay sender behind frode.airplay.
 .config/systemd/user/doubletake.service.d/zygbook.conf:omarchy/hosts/zygbook/systemd/user/doubletake.service.d/zygbook.conf
+
+# Makes gliff decode on the CPU, for frode.remote and the app launcher alike.
+.config/uwsm/env.d/20-gliff:omarchy/hosts/zygbook/uwsm/env.d/20-gliff

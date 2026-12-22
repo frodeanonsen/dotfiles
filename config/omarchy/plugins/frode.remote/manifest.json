@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "frode.remote",
+  "name": "Remote control",
+  "version": "1.0.0",
+  "author": "Frode Anonsen",
+  "description": "Opens another Omarchy machine's screen in a gliff window",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Remote control",
+    "description": "Remote controls another Omarchy machine",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

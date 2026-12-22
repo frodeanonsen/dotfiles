@@ -1,0 +1,11 @@
+{
+  "title": "Remote control",
+  "subtitle": "Pick a machine or screen",
+  "noMachines": "No machines are listed in shell.json",
+  "laptop": "Laptop screen",
+  "searching": "Looking for screens…",
+  "noGliff": "gliff is not installed there",
+  "noSession": "No desktop session for %1",
+  "denied": "%1 does not accept this machine's SSH key",
+  "unreachable": "Not reachable"
+}

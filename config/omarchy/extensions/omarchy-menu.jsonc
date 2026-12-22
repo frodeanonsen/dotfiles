@@ -32,4 +32,8 @@
   // where the receivers are listed.
   "trigger.share.airplay": {"icon":"󰄘","label":"AirPlay","aliases":["airplay","mirror"],"when":"command -v doubletake","action":"omarchy-shell shell toggle frode.airplay"},
   "trigger.share.airplay-stop": {"icon":"󰓛","label":"Stop AirPlay","when":"doubletake ctl status 2>/dev/null | grep -q '\"device_ip\"'","action":"doubletake ctl disconnect"},
+
+  // Remote control: opens the frode.remote bar plugin's panel, where the other
+  // machines and their screens are listed.
+  "trigger.remote": {"icon":"󰢹","label":"Remote control","aliases":["remote"],"when":"command -v gliff","action":"omarchy-shell shell toggle frode.remote"},
 }

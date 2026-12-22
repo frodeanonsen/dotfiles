@@ -85,6 +85,7 @@ aur/mailcraft-bin
 
 # Remote access; the bootstrap enables sshd and opens the firewall for it
 openssh
+gliff           # remote desktop over ssh, both ends; opened by the frode.remote bar plugin
 
 # Key remapping below the compositor: the Mac Option letters (Alt+a = å ...)
 # come from the per-host keyd config in hosts/<hostname>/system/etc/keyd.

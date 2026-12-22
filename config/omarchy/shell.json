@@ -92,6 +92,15 @@
           "id": "omarchy.audio"
         },
         {
+          "hosts": [
+            "homebook",
+            "zygbook",
+            "bodbook",
+            "sondre@sondrespc"
+          ],
+          "id": "frode.remote"
+        },
+        {
           "id": "frode.airplay"
         },
         {

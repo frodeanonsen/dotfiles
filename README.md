@@ -146,6 +146,16 @@ screen or window on every connect. Encoder flags are per host, in a drop-in such
 as zygbook's, which also has `-audio-source output`: with that flag the sound
 plays on the receiver only. `omarchy plugin validate`
 refuses symlinked folders, so run it on the dir in the repo.
+`frode.remote` is a bar widget that opens another machine's screen in a `gliff`
+window over ssh, also reachable from the Trigger menu. The machines are the
+`hosts` of its entry in `shell.json`, as ssh destinations, and the one it runs
+on is left out. It lists the screens each machine has on; picking the machine
+itself takes the laptop screen, or the focused one when the lid is closed. A
+sleeping screen is woken first; a locked one goes dark again after five seconds
+without input, until the mouse moves. The ssh user must be the one signed in to
+the desktop, so sondrespc is `sondre@sondrespc`. On zygbook
+`uwsm/env.d/20-gliff` makes gliff decode on the CPU, because the hardware
+decoder stops after one frame (https://github.com/omacom/gliff/issues/156).
 `hypr/` holds five of the six Hyprland override files (`hyprland.lua`,
 `input.lua`, `bindings.lua`, `looknfeel.lua`, `autostart.lua`), linked one by
 one into `~/.config/hypr/` because omarchy owns that dir and keeps its own
