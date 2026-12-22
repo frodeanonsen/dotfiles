@@ -36,8 +36,6 @@ iperf3
 7zip
 rsync
 podman
-wayvnc          # vnc server for the hyprland session, run by wayvnc.service
-tigervnc        # vncviewer, to reach wayvnc on the other hosts
 
 # Development
 clang           # clangd, the C language server Claude Code's clangd-lsp plugin runs

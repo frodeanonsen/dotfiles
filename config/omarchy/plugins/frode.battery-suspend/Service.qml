@@ -16,7 +16,7 @@ import Quickshell.Wayland
 // suspend loop. omarchy's sleep inhibitor locks the screen before suspend.
 //
 // bodbook never suspends: it runs with the lid closed as an always-on box
-// reached over VNC and ssh, and a sleep on battery would leave it unreachable
+// reached over gliff and ssh, and a sleep on battery would leave it unreachable
 // until someone opens the lid. Its logind drop-in
 // (config/omarchy/hosts/bodbook/system) covers the lid switch; this covers
 // the shell side. shell.json is shared between the hosts, so the exception

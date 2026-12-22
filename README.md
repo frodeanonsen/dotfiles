@@ -177,17 +177,11 @@ chip that starves A2DP audio, so it stays off until it can run on demand.
 `omarchy/systemd/user/` holds the user units, linked into
 `~/.config/systemd/user/`: the `theme-mode-auto` service and timer that run
 `theme-mode-toggle auto` every five minutes, which switches at sunrise and
-sunset for the timezone's city, the `wayvnc` service, and the `bt-autoreconnect`
-service (linked on homebook, enabled nowhere). `omarchy/units` lists the units
-every machine enables; the bootstrap script does the enabling. The theme timer
+sunset for the timezone's city, and the `bt-autoreconnect` service (linked on
+homebook, enabled nowhere). `omarchy/units` is for units every machine enables
+(none now); the bootstrap script does the enabling. The theme timer
 is in the `units` of homebook and zygbook only: bodbook stays on Catppuccin
 Latte day and night.
-`wayvnc.service` is how the machines are remote controlled: it serves the
-running Hyprland session on port 5900, and `vncviewer <host>` (tigervnc)
-connects from another one. Its config, `~/.config/wayvnc/config`, holds the
-username and password and stays out of the repo; the bootstrap script writes
-one with a random password when it is missing, and opens 5900/tcp in ufw for
-192.168.0.0/16 only.
 `omarchy/applications/` holds web app launchers that `omarchy webapp install`
 would otherwise write into `~/.local/share/applications/`, with their icons in
 `omarchy/icons/` linked into `~/.local/share/icons/hicolor/256x256/apps/`.
@@ -319,14 +313,12 @@ runs these steps in order, each of which can also be run alone:
 3. `install_omarchy_packages.sh` installs the package list.
 4. `install_omarchy_system.sh` installs the shared and this host's `system/`
    files.
-5. Opens 5900/tcp in ufw for the LAN and writes `~/.config/wayvnc/config` if
-   it is missing.
-6. Enables the user units in `config/omarchy/units` and the host's `units`.
-7. Makes `icloud-mail.desktop` the mailto handler.
-8. Installs Brave Origin (`omarchy-install-browser brave-origin`) if missing and makes it the default browser.
-9. `omarchy theme refresh`, so the themed starship config gets rendered.
+5. Enables the user units in `config/omarchy/units` and the host's `units`.
+6. Makes `icloud-mail.desktop` the mailto handler.
+7. Installs Brave Origin (`omarchy-install-browser brave-origin`) if missing and makes it the default browser.
+8. `omarchy theme refresh`, so the themed starship config gets rendered.
 
-`--skip-root` leaves out steps 3 and 4 and the ufw rule of step 5, for running it from somewhere without
+`--skip-root` leaves out steps 3 and 4, for running it from somewhere without
 a way to ask for a password, such as over SSH without a tty.
 
 For a machine with its own hardware quirks, add a
@@ -409,7 +401,7 @@ homebook has most of the host files; today that is:
 
 bodbook has one: `systemd/logind.conf.d/bodbook-lid-ignore.conf`, which sets
 the three `HandleLidSwitch*` options to `ignore`. It runs with the lid closed
-and is reached over VNC and ssh, and logind re-checks a closed lid on every
+and is reached over gliff and ssh, and logind re-checks a closed lid on every
 pass of its event loop, so each time the Dell's HDMI connector briefly read
 anything but connected the box counted as undocked and suspended (fourteen
 times in the last week of Oct 2026, five of them 25 s after a resume). The
