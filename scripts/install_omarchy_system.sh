@@ -35,7 +35,8 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
 	echo "changed modprobe.d file rebuilds the boot image too, and its hid_apple"
 	echo "options are also written to the live module parameters; a changed"
 	echo "t2fand.conf restarts t2fanrd; a changed keyd config enables keyd and"
-	echo "reloads it; a changed systemd unit reloads systemd; a changed journald"
+	echo "reloads it; a changed systemd unit reloads systemd; a changed"
+	echo "touchbar-fn script or unit enables and restarts that service; a changed journald"
 	echo "drop-in restarts journald; a changed logind drop-in reloads logind; a"
 	echo "changed UPower drop-in restarts upower."
 	echo "An /etc/pacman.d/options-*.conf file gets an Include line in the [options]"
@@ -137,6 +138,7 @@ restart_journald=false
 trigger_hidraw=false
 reload_logind=false
 restart_upower=false
+restart_touchbar=false
 apply_hid_apple=""
 for rel in $changed; do
 	src="${src_of[$rel]}"
@@ -151,7 +153,12 @@ for rel in $changed; do
 		;;
 	/etc/t2fand.conf) restart_fans=true ;;
 	/etc/keyd/*) reload_keyd=true ;;
+	/etc/systemd/system/touchbar-fn.service)
+		reload_units=true
+		restart_touchbar=true
+		;;
 	/etc/systemd/system/*) reload_units=true ;;
+	/usr/local/bin/touchbar-fn) restart_touchbar=true ;;
 	/etc/systemd/journald.conf.d/*) restart_journald=true ;;
 	/etc/udev/rules.d/*) trigger_hidraw=true ;;
 	/etc/systemd/logind.conf.d/*) reload_logind=true ;;
@@ -177,6 +184,7 @@ fi
 [ "$reload_keyd" = true ] && script="$script; if systemctl is-active --quiet keyd; then keyd reload; fi; systemctl enable --now keyd"
 # sleep.conf.d drop-ins need no reload: systemd-sleep reads them on each suspend.
 [ "$reload_units" = true ] && script="$script; systemctl daemon-reload"
+[ "$restart_touchbar" = true ] && script="$script; systemctl enable touchbar-fn; systemctl restart touchbar-fn"
 [ "$restart_journald" = true ] && script="$script; systemctl restart systemd-journald"
 # logind re-reads its config on reload; sessions stay up, unlike a restart.
 [ "$reload_logind" = true ] && script="$script; systemctl reload systemd-logind"

@@ -1,0 +1,13 @@
+[Unit]
+Description=Show the Touch Bar symbols while Fn is held
+After=keyd.service
+PartOf=keyd.service
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/local/bin/touchbar-fn
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=keyd.service

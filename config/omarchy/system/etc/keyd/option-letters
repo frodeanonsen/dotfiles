@@ -1,0 +1,19 @@
+# keyd: the Mac Option letters on a Linux keyboard. Alt+a is å, Alt+o is ø,
+# Alt+' is æ, with Shift for the capitals. Only these six chords are taken;
+# every other Alt combination passes through, so Alt+Tab, the Super+Alt
+# bindings and the terminal's Meta keys are unaffected.
+#
+# Included by default.conf and by host configs for one keyboard. No [ids]
+# section and no .conf suffix, both of which keyd requires of an include.
+
+[main]
+
+[alt]
+a = å
+o = ø
+apostrophe = æ
+
+[alt+shift]
+a = Å
+o = Ø
+apostrophe = Æ

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Shows F1-F12 on the Touch Bar, and the brightness, volume and media symbols
+# while Fn is held. Run as root by touchbar-fn.service.
+#
+# The Touch Bar driver can do this itself (fntoggle), but keyd grabs the
+# built-in keyboard and the driver then never sees Fn. keyd has Fn as the
+# layer "touchbar" (/etc/keyd/homebook-internal.conf) and `keyd listen`
+# prints +touchbar and -touchbar as it goes down and up.
+set -eu
+
+fkeys=1
+symbols=2
+
+# The device goes away and comes back around suspend, so look it up each time.
+set_mode() {
+	local mode
+	for mode in /sys/bus/hid/drivers/hid-appletb-kbd/*/mode; do
+		[ -e "$mode" ] || continue
+		echo "$1" >"$mode" || true
+	done
+}
+
+# The driver turns the bar off when it is idle and, for the same reason as
+# above, does not wake it on Fn.
+wake() {
+	local brightness=/sys/class/backlight/appletb_backlight/brightness
+	[ -e "$brightness" ] || return 0
+	[ "$(cat "$brightness")" = 2 ] || echo 2 >"$brightness" || true
+}
+
+set_mode "$fkeys"
+keyd listen | while read -r event; do
+	case "$event" in
+	+touchbar)
+		set_mode "$symbols"
+		wake
+		;;
+	-touchbar) set_mode "$fkeys" ;;
+	esac
+done

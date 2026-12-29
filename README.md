@@ -358,11 +358,12 @@ that is `zennotes-bin` and `orca-slicer-bin`, both x86_64 only.
 `config/omarchy/hosts/<hostname>/system/` (this host; wins when both have a
 path) to the same paths under `/`. The shared tree holds:
 
-- `keyd/default.conf`, the Mac Option letters: Alt+a is å, Alt+o is ø and
-  Alt+' is æ, with Shift for the capitals. keyd sits below the compositor and
-  only takes those six chords, so every other Alt combination still reaches
-  Hyprland and the terminal. The script enables keyd and reloads it when this
-  file changes; `keyd check` validates a config before installing it.
+- `keyd/default.conf` and the `keyd/option-letters` it includes, the Mac Option
+  letters: Alt+a is å, Alt+o is ø and Alt+' is æ, with Shift for the capitals.
+  keyd sits below the compositor and only takes those six chords, so every
+  other Alt combination still reaches Hyprland and the terminal. The script
+  enables keyd and reloads it when these files change; `keyd check` validates
+  a config before installing it.
 - `usr/local/bin/omarchy`, `omarchy-update` and `omarchy-migrate`, wrappers that
   refuse to update or migrate as root and print how to do it instead. Run with
   sudo, the update replays every old migration against root's home, and one of
@@ -404,6 +405,13 @@ homebook has most of the host files; today that is:
 - `systemd/journald.conf.d/homebook-sync.conf`, `SyncIntervalSec=30s` instead
   of the 5 min default, so a hard crash loses at most half a minute of log.
   The script restarts journald when this file changes.
+- F1-F12 on the Touch Bar, with the brightness, volume and media symbols while
+  Fn is held. `modprobe.d/hid_appletb_kbd.conf` sets the default, and the
+  script rebuilds the boot image when it changes. The driver's own Fn switch
+  sees nothing because keyd grabs the keyboard, so `keyd/homebook-internal.conf`
+  makes Fn an empty keyd layer and `touchbar-fn.service` switches the bar when
+  `keyd listen` reports that layer. The script enables and restarts the service
+  when its files change.
 - `pacman.d/options-homebook-mesa-hold.conf`, an `IgnorePkg` line that holds
   the seven Mesa packages at 26.2.5. Mesa 26.3.1 hands out AMD format
   modifiers on the Radeon Pro 560X that crash the GPU process of Brave and
