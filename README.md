@@ -349,13 +349,19 @@ that is `zennotes-bin` and `orca-slicer-bin`, both x86_64 only.
 `scripts/install_omarchy_system.sh` copies the root-owned files under
 `config/omarchy/system/` (every host) and
 `config/omarchy/hosts/<hostname>/system/` (this host; wins when both have a
-path) to the same paths under `/`. The shared tree holds one file:
+path) to the same paths under `/`. The shared tree holds:
 
 - `keyd/default.conf`, the Mac Option letters: Alt+a is å, Alt+o is ø and
   Alt+' is æ, with Shift for the capitals. keyd sits below the compositor and
   only takes those six chords, so every other Alt combination still reaches
   Hyprland and the terminal. The script enables keyd and reloads it when this
   file changes; `keyd check` validates a config before installing it.
+- `usr/local/bin/omarchy`, `omarchy-update` and `omarchy-migrate`, wrappers that
+  refuse to update or migrate as root and print how to do it instead. Run with
+  sudo, the update replays every old migration against root's home, and one of
+  them turns sshd off. Any other command, and any other user, goes straight to
+  `/usr/bin`. sondrespc has the same three files, copied by hand because it has
+  no checkout of this repo.
 
 homebook has most of the host files; today that is:
 

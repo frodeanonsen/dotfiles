@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Root goes through the guard in /usr/local/bin/omarchy, which refuses.
+if [ "$(id -u)" = 0 ]; then
+	exec /usr/local/bin/omarchy migrate "$@"
+fi
+
+exec /usr/bin/omarchy-migrate "$@"

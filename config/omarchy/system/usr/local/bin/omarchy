@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Stops `omarchy update` and `omarchy migrate` from running as root; everything
+# else goes straight to the real /usr/bin/omarchy. Root finds /usr/local/bin
+# first (sudo's secure_path and the login PATH), and package updates leave it
+# alone. omarchy-update and omarchy-migrate next to this file do the same for
+# the direct commands.
+#
+# As root the update has no desktop session to talk to and replays every old
+# migration against root's home; one of those turns sshd off because root has
+# no authorized key (sondrespc, 2026-12-29).
+
+refuse() {
+	local desktop_user=""
+	# The user signed in at the screen, which is who the update has to run as.
+	desktop_user=$(loginctl show-seat seat0 -p ActiveSession --value 2>/dev/null)
+	[ -n "$desktop_user" ] &&
+		desktop_user=$(loginctl show-session "$desktop_user" -p Name --value 2>/dev/null)
+	case "$desktop_user" in
+	root | sddm | greeter) desktop_user="" ;;
+	esac
+
+	{
+		echo "Not updating: omarchy update must not run as root or with sudo."
+		echo
+		if [ -z "$desktop_user" ]; then
+			echo "Run it as the user who signs in to the desktop:"
+		elif [ "$desktop_user" = "${SUDO_USER:-}" ]; then
+			echo "Run it again without sudo:"
+		else
+			echo "Run it as $desktop_user, the user signed in to the desktop, in a terminal there"
+			echo "or after: ssh $desktop_user@$(uname -n)"
+		fi
+		echo
+		echo "  omarchy update"
+		echo
+		echo "It asks for the sudo password itself when it needs it."
+	} >&2
+	exit 1
+}
+
+if [ "$(id -u)" = 0 ]; then
+	case "${1:-} ${2:-}" in
+	*" --help" | *" -h" | "migrate --pending" | "migrate --check") ;;
+	# Subcommands such as `omarchy update firmware` are left alone.
+	"update " | "update -"* | "up "* | "migrate "*) refuse ;;
+	esac
+fi
+
+exec /usr/bin/omarchy "$@"
