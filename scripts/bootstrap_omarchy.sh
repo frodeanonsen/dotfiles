@@ -29,7 +29,7 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
 	echo "Steps: link configs, hook config/bash/omarchy.bash into ~/.bashrc,"
 	echo "install packages, install this host's system files, add the user to"
 	echo "extra groups, start the ssh server, enable user units,"
-	echo "switch the screensaver off, make iCloud Mail the mailto handler,"
+	echo "switch the screensaver off, make MailCraft the mailto handler,"
 	echo "install Brave Origin and make it the default browser, hook omazed into"
 	echo "the theme and font switches, install the OmaControl shell plugin,"
 	echo "re-render the theme templates."
@@ -191,13 +191,13 @@ else
 fi
 
 step "mailto handler"
-if [ "$(xdg-mime query default x-scheme-handler/mailto)" = "icloud-mail.desktop" ]; then
-	echo "ok, already icloud-mail.desktop"
+if [ "$(xdg-mime query default x-scheme-handler/mailto)" = "io.github.billsecond.mailcraft.desktop" ]; then
+	echo "ok, already io.github.billsecond.mailcraft.desktop"
 elif [ "$dry_run" = true ]; then
-	echo "would set icloud-mail.desktop"
+	echo "would set io.github.billsecond.mailcraft.desktop"
 else
-	xdg-mime default icloud-mail.desktop x-scheme-handler/mailto
-	echo "set to icloud-mail.desktop"
+	xdg-mime default io.github.billsecond.mailcraft.desktop x-scheme-handler/mailto
+	echo "set to io.github.billsecond.mailcraft.desktop"
 fi
 
 # Brave Origin comes from omarchy's own repository (brave-origin-bin, built

@@ -51,8 +51,8 @@ zellij:zellij
 # login instead of skipping itself for good when it starts first.
 # omarchy/applications holds web app launchers that would otherwise be
 # created by `omarchy webapp install`, with their icons in omarchy/icons.
-# The icloud-mail launcher declares the mailto mime type;
-# scripts/bootstrap_omarchy.sh makes it the default handler.
+# The icloud-mail launcher declares the mailto mime type, but MailCraft is the
+# default handler; scripts/bootstrap_omarchy.sh sets that.
 # omarchy/shell.json is the omarchy shell's user config (bar layout, idle
 # lock and screensaver timeouts). The shell also writes to it, from
 # `omarchy bar` and its settings panel; it saves through the symlink, so those

@@ -185,8 +185,8 @@ Latte day and night.
 `omarchy/applications/` holds web app launchers that `omarchy webapp install`
 would otherwise write into `~/.local/share/applications/`, with their icons in
 `omarchy/icons/` linked into `~/.local/share/icons/hicolor/256x256/apps/`.
-`icloud-mail.desktop` is the mailto handler; the bootstrap script makes it the
-default.
+`icloud-mail.desktop` opens iCloud webmail; mail links go to MailCraft, which
+the bootstrap script makes the mailto handler.
 `omarchy/autostart/` holds XDG autostart entries, linked into
 `~/.config/autostart/`, where systemd turns each into a user unit at login.
 `t3code.desktop` starts T3 Code on homebook and zygbook (their `home_links`).
@@ -321,7 +321,7 @@ runs these steps in order, each of which can also be run alone:
 4. `install_omarchy_system.sh` installs the shared and this host's `system/`
    files.
 5. Enables the user units in `config/omarchy/units` and the host's `units`.
-6. Makes `icloud-mail.desktop` the mailto handler.
+6. Makes MailCraft (`io.github.billsecond.mailcraft.desktop`) the mailto handler.
 7. Installs Brave Origin (`omarchy-install-browser brave-origin`) if missing and makes it the default browser.
 8. `omarchy theme refresh`, so the themed starship config gets rendered.
 
