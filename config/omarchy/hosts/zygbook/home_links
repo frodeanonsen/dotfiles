@@ -10,3 +10,7 @@
 
 # Makes gliff decode on the CPU, for frode.remote and the app launcher alike.
 .config/uwsm/env.d/20-gliff:omarchy/hosts/zygbook/uwsm/env.d/20-gliff
+
+# Starts T3 Code at login. Not in the shared table: only homebook and zygbook
+# should run it.
+.config/autostart/t3code.desktop:omarchy/autostart/t3code.desktop

@@ -187,6 +187,13 @@ would otherwise write into `~/.local/share/applications/`, with their icons in
 `omarchy/icons/` linked into `~/.local/share/icons/hicolor/256x256/apps/`.
 `icloud-mail.desktop` is the mailto handler; the bootstrap script makes it the
 default.
+`omarchy/autostart/` holds XDG autostart entries, linked into
+`~/.config/autostart/`, where systemd turns each into a user unit at login.
+`t3code.desktop` starts T3 Code on homebook and zygbook (their `home_links`).
+It runs `gtk-launch t3code`, the app's own launcher, because the binary moves:
+Omarchy now installs an AppImage under `~/.local/share/t3code/`, while the
+`t3code-bin` package has `/usr/bin/t3code`. The app itself is not installed by
+the bootstrap script; run `omarchy install ai t3 code` on a new machine.
 `omarchy/XCompose` is linked to `~/.XCompose`; it includes keyd's compose
 table, which turns the Cancel-key sequences keyd emits for Alt+a and friends
 into å, ø and æ. Without it those chords type digits and letters instead.

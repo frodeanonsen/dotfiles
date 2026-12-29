@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=T3 Code
+Comment=Start T3 Code at login so its threads are reachable from other devices
+Exec=gtk-launch t3code
+Icon=t3code
+Terminal=false

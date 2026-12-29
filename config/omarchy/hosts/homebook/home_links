@@ -14,3 +14,7 @@
 # runs at scale 1.5 rather than the 2 Omarchy assumes, and 9 * 2 / 1.5 = 12
 # keeps the glyphs the same physical size.
 .config/foot/foot.ini:omarchy/hosts/homebook/foot/foot.ini
+
+# Starts T3 Code at login. Not in the shared table: only homebook and zygbook
+# should run it.
+.config/autostart/t3code.desktop:omarchy/autostart/t3code.desktop
